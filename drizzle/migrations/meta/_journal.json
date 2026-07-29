@@ -8,6 +8,13 @@
       "when": 1785150566156,
       "tag": "0000_quiet_rictor",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1785339091932,
+      "tag": "0001_nappy_giant_man",
+      "breakpoints": true
     }
   ]
 }
