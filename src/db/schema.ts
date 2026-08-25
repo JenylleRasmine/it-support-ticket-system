@@ -14,6 +14,8 @@ export const userRoleEnum = pgEnum("user_role", [
     "employee",
 ]);
 
+export type UserRole = (typeof userRoleEnum.enumValues)[number]
+
 export const ticketStatusEnum = pgEnum("ticket_status", [
     "open",
     "in_progress",
