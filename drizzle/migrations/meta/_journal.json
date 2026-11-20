@@ -15,6 +15,20 @@
       "when": 1785339091932,
       "tag": "0001_nappy_giant_man",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1790045810846,
+      "tag": "0002_foamy_shriek",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794502066998,
+      "tag": "0003_spicy_shadowcat",
+      "breakpoints": true
     }
   ]
 }

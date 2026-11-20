@@ -3,7 +3,7 @@ import { config } from "dotenv"
 config({ path: ".env.local" })
 
 import { db } from "./index";
-import { users, categories } from "./schema";
+import { users, categories, requesters } from "./schema";
 import { hash } from "bcryptjs";
 
 
@@ -20,12 +20,6 @@ const defaultUsers = [
     password: "Password123!",
     role: "agent" as const,
   },
-  {
-    name: "Test Employee",
-    email: "employee@example.com",
-    password: "Password123!",
-    role: "employee" as const,
-  },
 ];
 
 const defaultCategories = [
@@ -40,8 +34,26 @@ const defaultCategories = [
   {
     name: "Network",
     description: "Issues involving internet access, Wi-Fi, and connectivity.",
-  },
+  }, 
 ];
+
+const defaultRequesters = [
+  {
+    name: "John Smith",
+    email: "john.smith@example.com",
+    department: "Finance",
+  },
+  {
+    name: "Emily Davis",
+    email: "emily.davis@example.com",
+    department: "Human Resources",
+  },
+  {
+    name: "Michael Brown",
+    email: "michael.brown@example.com",
+    department: "Marketing",
+  }
+]; 
 
 async function main() {
     console.log("Seeding data...");
@@ -71,6 +83,19 @@ async function main() {
         })
         .onConflictDoNothing({
             target: categories.name,
+        });
+    }
+
+    for (const requester of defaultRequesters){
+        await db
+        .insert(requesters)
+        .values({
+          name: requester.name,
+          email: requester.email,
+          department: requester.department,
+        })
+        .onConflictDoNothing({
+          target: requesters.email
         });
     }
 

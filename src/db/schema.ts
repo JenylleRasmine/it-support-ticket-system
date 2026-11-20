@@ -9,63 +9,71 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const userRoleEnum = pgEnum("user_role", [
-    "admin",
-    "agent",
-    "employee",
+  "admin",
+  "agent",
 ]);
 
 export type UserRole = (typeof userRoleEnum.enumValues)[number]
 
 export const ticketStatusEnum = pgEnum("ticket_status", [
-    "open",
-    "in_progress",
-    "resolved",
-    "closed",
+  "open",
+  "in_progress",
+  "resolved",
+  "closed",
 ]);
+
+export type TicketStatus = (typeof ticketStatusEnum.enumValues)[number]
 
 export const ticketPriorityEnum = pgEnum("ticket_priority", [
-    "low",
-    "medium",
-    "high",
-    "urgent",
+  "low",
+  "medium",
+  "high",
+  "urgent",
 ]);
 
+export type TicketPriority = (typeof ticketPriorityEnum.enumValues)[number]
+
 export const activityTypeEnum = pgEnum("activity_type", [
-    "ticket_created",
-    "ticket_assigned",
-    "status_changed",
-    "priority_changed",
-    "comment_added",
+  "ticket_created",
+  "ticket_assigned",
+  "status_changed",
+  "priority_changed",
+  "comment_added",
+  "title_changed",
+  "description_changed",
+  "category_changed",
+  "requester_changed",
 ])
 
 export const users = pgTable("users", {
-    id: uuid("id").defaultRandom().primaryKey(),
+  id: uuid("id").defaultRandom().primaryKey(),
 
-    name: varchar("name", {
-        length: 150,
-    }).notNull(),
+  name: varchar("name", {
+      length: 150,
+  }).notNull(),
 
-    email: varchar("email", {
-        length: 255,
-    })
-        .notNull()
-        .unique(),
+  email: varchar("email", {
+      length: 255,
+  })
+      .notNull()
+      .unique(),
 
-    role: userRoleEnum("role").notNull().default("employee"),
+  role: userRoleEnum("role").notNull().default("agent"),
 
-    passwordHash: text("password_hash").notNull(),
+  passwordHash: text("password_hash").notNull(),
 
-    createdAt: timestamp("created_at", {
-        withTimezone: true,
-    })
-        .defaultNow()
-        .notNull(),
+  createdAt: timestamp("created_at", {
+      withTimezone: true,
+  })
+      .defaultNow()
+      .notNull(),
 
-    updatedAt: timestamp("updated_at", {
-        withTimezone: true,
-    })
-        .defaultNow()
-        .notNull(),
+  updatedAt: timestamp("updated_at", {
+      withTimezone: true,
+  })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
 });
 
 export const categories = pgTable("categories", {
@@ -89,6 +97,38 @@ export const categories = pgTable("categories", {
     withTimezone: true,
   })
     .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+});
+
+export const requesters = pgTable( "requesters", {
+  id: uuid("id").defaultRandom().primaryKey(),
+
+  name: varchar("name", {
+    length: 150,
+  }).notNull(),
+
+  email: varchar("email", {
+      length: 255,
+  })
+      .notNull()
+      .unique(),
+
+  department: varchar("department", {
+    length: 150,
+  }).notNull(),
+
+  createdAt: timestamp("created_at", {
+    withTimezone: true,
+  })
+    .defaultNow()
+    .notNull(),
+
+  updatedAt: timestamp("updated_at", {
+    withTimezone: true,
+  })
+    .defaultNow()
+    .$onUpdate(() => new Date())
     .notNull(),
 });
 
@@ -109,17 +149,25 @@ export const tickets = pgTable(
 
     requesterId: uuid("requester_id")
       .notNull()
+      .references(() => requesters.id, {
+        onDelete: "restrict",
+      }),
+
+    assignedAgentId: uuid("assigned_agent_id")
+      .notNull()
       .references(() => users.id, {
         onDelete: "restrict",
       }),
 
-    assignedAgentId: uuid("assigned_agent_id").references(() => users.id, {
-      onDelete: "set null",
-    }),
-
     categoryId: uuid("category_id")
       .notNull()
       .references(() => categories.id, {
+        onDelete: "restrict",
+      }),
+
+    createdByUserId: uuid("created_by_user_id")
+      .notNull()
+      .references(() => users.id, {
         onDelete: "restrict",
       }),
 
@@ -133,6 +181,7 @@ export const tickets = pgTable(
       withTimezone: true,
     })
       .defaultNow()
+      .$onUpdate(() => new Date())
       .notNull(),
 
     resolvedAt: timestamp("resolved_at", {
@@ -147,6 +196,7 @@ export const tickets = pgTable(
     index("tickets_requester_id_idx").on(table.requesterId),
     index("tickets_assigned_agent_id_idx").on(table.assignedAgentId),
     index("tickets_category_id_idx").on(table.categoryId),
+    index("tickets_created_by_user_id_idx").on(table.createdByUserId),
     index("tickets_status_idx").on(table.status),
     index("tickets_priority_idx").on(table.priority),
   ],
@@ -181,6 +231,7 @@ export const ticketComments = pgTable(
       withTimezone: true,
     })
       .defaultNow()
+      .$onUpdate(() => new Date())
       .notNull(),
   },
   (table) => [

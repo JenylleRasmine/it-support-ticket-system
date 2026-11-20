@@ -1,0 +1,183 @@
+import { auth } from "@/auth"
+import { redirect, notFound } from "next/navigation"
+import { db } from "@/db"
+import { tickets, requesters, categories, users, ticketActivity } from "@/db/schema"
+import { eq, and, desc } from "drizzle-orm"
+import { canViewAllTickets } from "@/lib/permissions"
+import StatusUpdateForm from "./StatusUpdateForm"
+import { ticketStatusOptions, ticketPriorityOptions } from "@/constants/tickets"
+import {getStatusColor, getPriorityColor} from "@/lib/ticket-styles"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+
+import Link from "next/link"
+
+export default async function TicketDetails({
+  params,
+}: {
+  params: Promise<{ ticketId: string }>
+}) {
+  const session = await auth()
+
+  if (!session) {
+    redirect("/login")
+  }
+
+  const { ticketId } = await params
+
+  const [ticketDetail] = await db 
+    .select({
+        id: tickets.id,
+        title: tickets.title,
+        description: tickets.description,
+        status: tickets.status,
+        priority: tickets.priority,
+        requesterName: requesters.name,
+        assigneeName: users.name,
+        categoryName: categories.name,
+        createdAt: tickets.createdAt,
+    })
+    .from(tickets)
+    .innerJoin(
+        requesters,
+        eq(tickets.requesterId, requesters.id)
+    )
+    .innerJoin(
+        users,
+        eq(tickets.assignedAgentId, users.id)
+    )
+    .innerJoin(
+        categories,
+        eq(tickets.categoryId, categories.id)
+    )
+    .where(
+      canViewAllTickets(session.user.role)
+        ? eq(tickets.id, ticketId)
+        : and(
+            eq(tickets.id, ticketId),
+            eq(tickets.assignedAgentId, session.user.id)
+        )
+    )
+    .limit(1)
+
+    if (!ticketDetail) {
+        notFound()
+    }
+
+    const activities = await db
+        .select({
+            id: ticketActivity.id,
+            description: ticketActivity.description,
+            createdAt: ticketActivity.createdAt,
+            actorName: users.name,
+        })
+        .from(ticketActivity)
+        .leftJoin(
+            users,
+            eq(ticketActivity.actorId, users.id)
+        )
+        .where(
+            eq(ticketActivity.ticketId, ticketId)
+        )
+        .orderBy(desc(ticketActivity.createdAt))
+
+    return (
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
+                <div>
+                    <h1 className="text-2xl font-semibold">{ticketDetail.title}</h1>
+                    <p className="text-sm text-muted-foreground">
+                        Ticket ID: {ticketDetail.id}
+                    </p>
+                </div>
+                <div className="flex items-end gap-2">
+                    <Badge
+                        variant="outline"
+                        className={getStatusColor(ticketDetail.status)}
+                    >
+                        {ticketStatusOptions[ticketDetail.status].label}
+                    </Badge>
+
+                    <Badge
+                        variant="outline"
+                        className={getPriorityColor(ticketDetail.priority)}
+                    >
+                        {ticketPriorityOptions[ticketDetail.priority].label}
+                    </Badge>
+                </div>
+            </div>
+
+            <hr />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-lg border p-4">
+                    <p className="text-sm text-muted-foreground">Requester</p>
+                    <p className="font-semibold">{ticketDetail.requesterName}</p>
+                </div>
+                <div className="rounded-lg border p-4">
+                    <p className="text-sm text-muted-foreground">Assignee</p>
+                    <p className="font-semibold">{ticketDetail.assigneeName}</p>
+                </div>
+                <div className="rounded-lg border p-4">
+                    <p className="text-sm text-muted-foreground">Category</p>
+                    <p className="font-semibold">{ticketDetail.categoryName}</p>
+                </div>
+            </div>
+
+            <div className="rounded-lg border p-4">
+                <h2 className="mb-2 font-semibold">Description</h2>
+                <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                    {ticketDetail.description}
+                </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <StatusUpdateForm
+                    ticketId={ticketDetail.id}
+                    currentStatus={ticketDetail.status}
+                />
+                <div className="rounded-lg border p-4">
+                    <p className="font-semibold">Update Ticket</p>
+                    <p className="text-sm text-muted-foreground">Change current ticket information</p>
+                    <Button className="mt-3 w-full">
+                        <Link href={`/tickets/${ticketDetail.id}/edit`}>
+                            Update Ticket
+                        </Link>
+                    </Button>
+                </div>
+            </div>
+
+            <div className="rounded-lg border p-4">
+                <h2 className="mb-4 font-semibold">Activity History</h2>
+
+                {activities.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                        No activities have been recorded yet.
+                    </p>
+                ) : (
+                    <div className="ml-1 border-l pl-6">
+                        {activities.map((activity) => (
+                            <div
+                                key={activity.id}
+                                className="relative pb-6 last:pb-0"
+                            >
+                                <span className="absolute -left-7.75 top-1 size-3 rounded-full border-2 border-primary bg-background" />
+
+                                <p className="text-sm font-medium">
+                                    {activity.description}
+                                </p>
+
+                                <p className="mt-1 text-xs text-muted-foreground">
+                                    {activity.actorName ?? "Unknown user"}
+                                    {" · "}
+                                    {activity.createdAt.toLocaleString()}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    )
+}
