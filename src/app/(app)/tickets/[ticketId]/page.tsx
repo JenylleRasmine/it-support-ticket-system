@@ -9,7 +9,6 @@ import { ticketStatusOptions, ticketPriorityOptions } from "@/constants/tickets"
 import {getStatusColor, getPriorityColor} from "@/lib/ticket-styles"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 
 import Link from "next/link"
 
@@ -139,12 +138,13 @@ export default async function TicketDetails({
                 />
                 <div className="rounded-lg border p-4">
                     <p className="font-semibold">Update Ticket</p>
-                    <p className="text-sm text-muted-foreground">Change current ticket information</p>
-                    <Button className="mt-3 w-full">
-                        <Link href={`/tickets/${ticketDetail.id}/edit`}>
-                            Update Ticket
-                        </Link>
-                    </Button>
+                    <p className="text-sm text-muted-foreground">Change current ticket information</p>  
+                    <Link
+                    href={`/tickets/${ticketDetail.id}/edit`}
+                    className="mt-3 flex w-full items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+                    >
+                        Update Ticket
+                    </Link>
                 </div>
             </div>
 

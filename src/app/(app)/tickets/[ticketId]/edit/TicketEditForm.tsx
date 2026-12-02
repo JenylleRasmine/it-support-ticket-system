@@ -227,11 +227,12 @@ export default function TicketEditForm({
                         <p>
                             <strong>Assigned Agent:</strong> {updatedTicket.assignedAgentName}
                         </p>
-                        <Button className="mt-3 w-full">
-                            <Link href={`/tickets/${updatedTicket.id}`}>
+
+                        <Link href={`/tickets/${updatedTicket.id}`}>
+                            <Button className="mt-3 w-full">
                                 View Ticket
-                            </Link>
-                        </Button>
+                            </Button>   
+                        </Link>
                     </CardContent>
                 </Card>
             )}

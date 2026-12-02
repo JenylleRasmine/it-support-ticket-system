@@ -39,6 +39,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
 import { SearchIcon } from "lucide-react"
 
+import Link from "next/link"
+
 interface TicketFormProps {
   categories: {
     id: string
@@ -202,6 +204,12 @@ export default function TicketForm({
                         <p>
                             <strong>Priority:</strong> {createdTicket.priority}
                         </p>
+
+                        <Link href={`/tickets/${createdTicket.id}`}>
+                            <Button className="mt-3 w-full">
+                                View Ticket
+                            </Button>   
+                        </Link>
                     </CardContent>
                 </Card>
             )}
@@ -320,26 +328,6 @@ export default function TicketForm({
 
                         <CardContent>
                             <FieldGroup>
-                            {/* Failed form submission */}
-                            {error && (
-                                <div
-                                    role="alert"
-                                    className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-                                >
-                                    {error}
-                                </div>
-                            )}
-
-                            {/* Success form submission */}
-                            {success && (
-                                <div
-                                    role="status"
-                                    className="rounded-md border border-green-500/30 bg-green-500/10 p-3 text-sm text-green-700 dark:text-green-400"
-                                >
-                                    {success}
-                                </div>
-                            )}
-
                             {/* Title */}
                             <Controller
                                 name="title"

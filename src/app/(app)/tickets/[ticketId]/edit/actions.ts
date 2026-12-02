@@ -275,6 +275,4 @@ export async function updateTicket(
             error: "Failed to update ticket. Please try again.",
         };
     }
-
-    
 }
