@@ -10,8 +10,10 @@ import {
   ticketPriorities
 } from "@/constants/tickets"
 
-
 import {getStatusColor, getPriorityColor} from "@/lib/ticket-styles"
+import { formatDate } from "@/lib/format"
+
+import { redirect } from "next/navigation"
 import Link from "next/link"
 
 import { Badge } from "@/components/ui/badge"
@@ -25,19 +27,10 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 
+import { SquarePen, Archive } from "lucide-react"
+
 import TicketSearch from "./TicketSearch"
 import TicketFilters from "./TicketFilters"
-
-
-
-// Format for ticket date display
-function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date)
-}
 
 export default async function Tickets({
   searchParams,
@@ -55,15 +48,17 @@ export default async function Tickets({
   const session = await auth()
 
   if (!session) {
-    return null
+    redirect("/login")
   }
 
   const { filter, q, status, priority, category, assignee, page } = await searchParams
 
+  const searchQuery = q?.trim()
+
   const clearFiltersParams = new URLSearchParams()
 
-  if (q) {
-    clearFiltersParams.set("q", q)
+  if (searchQuery) {
+    clearFiltersParams.set("q", searchQuery)
   }
 
   if (filter === "assigned") {
@@ -76,7 +71,7 @@ export default async function Tickets({
 
   const ticketControlsKey = [
     filter ?? "all",
-    q ?? "",
+    searchQuery ?? "",
     status ?? "",
     priority ?? "",
     category ?? "",
@@ -87,7 +82,7 @@ export default async function Tickets({
   function getPageHref(pageNumber: number) {
     const params = new URLSearchParams()
 
-    if (q) params.set("q", q)
+    if (searchQuery) params.set("q", searchQuery)
     if (filter === "assigned") params.set("filter", "assigned")
     if (status) params.set("status", status)
     if (priority) params.set("priority", priority)
@@ -107,11 +102,11 @@ export default async function Tickets({
     ? undefined
     : eq(tickets.assignedAgentId, session.user.id)
 
-  const searchCondition = q 
+  const searchCondition = searchQuery
     ? or (
-      ilike(tickets.title, `%${q}%`),
-      ilike(requesters.name, `%${q}%`),
-      ilike(requesters.email, `%${q}%`),
+      ilike(tickets.title, `%${searchQuery}%`),
+      ilike(requesters.name, `%${searchQuery}%`),
+      ilike(requesters.email, `%${searchQuery}%`),
     ) 
     : undefined
   
@@ -213,6 +208,7 @@ export default async function Tickets({
       status: tickets.status,
       priority: tickets.priority,
       requesterName: requesters.name,
+      assigneeId: users.id,
       assigneeName: users.name,
       categoryName: categories.name,
       createdAt: tickets.createdAt,
@@ -248,7 +244,7 @@ export default async function Tickets({
         <div key={ticketControlsKey} className="flex flex-col gap-5">
           <div className="flex flex-col gap-1 w-full">
             <h2 className="font-semibold">Search</h2>
-            <TicketSearch initialQuery={q} />
+            <TicketSearch initialQuery={searchQuery} />
           </div>
 
           <div className="flex flex-col gap-1 w-full">
@@ -301,21 +297,25 @@ export default async function Tickets({
                 <TableHead>Status</TableHead>
                 <TableHead>Priority</TableHead>
                 <TableHead>Created</TableHead>
+                <TableHead>Action</TableHead>
               </TableRow>
             </TableHeader>
 
             <TableBody>
               {ticketList.map((ticket) => (
                 <TableRow key={ticket.id}>
-                  <TableCell className="font-medium">
-                    <Link href={`/tickets/${ticket.id}`}>
-                      {ticket.title}
-                    </Link>
-                  </TableCell>
+                  <TableCell className="font-medium">{ticket.title}</TableCell>
 
                   <TableCell>{ticket.requesterName}</TableCell>
 
-                  <TableCell>{ticket.assigneeName}</TableCell>
+                  <TableCell>
+                    {ticket.assigneeName}
+                    {ticket.assigneeId === session.user.id && (
+                        <span className="ml-2 text-xs text-muted-foreground font-medium">
+                            (Me)
+                        </span>
+                    )}
+                  </TableCell>
 
                   <TableCell>{ticket.categoryName}</TableCell>
 
@@ -340,6 +340,14 @@ export default async function Tickets({
                   <TableCell className="text-muted-foreground">
                     {formatDate(ticket.createdAt)}
                   </TableCell>
+
+                  <TableCell className="flex gap-2">
+                    <Link href={`/tickets/${ticket.id}`}>
+                        <SquarePen className="size-4"/>
+                    </Link>                                   
+
+                    <Archive className="size-4"/>
+                </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -352,33 +360,35 @@ export default async function Tickets({
           Showing {startItem}–{endItem} of {totalTickets} tickets
         </p>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href={getPageHref(safePage - 1)}
-            aria-disabled={safePage === 1}
-            tabIndex={safePage === 1 ? -1 : undefined}
-            className={`rounded-md border px-4 py-2 text-sm font-medium ${
-              safePage === 1
-                ? "pointer-events-none opacity-50"
-                : "hover:bg-accent"
-            }`}
-          >
-            Previous
-          </Link>
+        {totalPages > 1 && (
+          <div className="flex items-center gap-2">
+            <Link
+              href={getPageHref(safePage - 1)}
+              aria-disabled={safePage === 1}
+              tabIndex={safePage === 1 ? -1 : undefined}
+              className={`rounded-md border px-4 py-2 text-sm font-medium ${
+                safePage === 1
+                  ? "pointer-events-none opacity-50"
+                  : "hover:bg-accent"
+              }`}
+            >
+              Previous
+            </Link>
 
-          <Link
-            href={getPageHref(safePage + 1)}
-            aria-disabled={safePage === totalPages}
-            tabIndex={safePage === totalPages ? -1 : undefined}
-            className={`rounded-md border px-4 py-2 text-sm font-medium ${
-              safePage === totalPages
-                ? "pointer-events-none opacity-50"
-                : "hover:bg-accent"
-            }`}
-          >
-            Next
-          </Link>
-        </div>
+            <Link
+              href={getPageHref(safePage + 1)}
+              aria-disabled={safePage === totalPages}
+              tabIndex={safePage === totalPages ? -1 : undefined}
+              className={`rounded-md border px-4 py-2 text-sm font-medium ${
+                safePage === totalPages
+                  ? "pointer-events-none opacity-50"
+                  : "hover:bg-accent"
+              }`}
+            >
+              Next
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   )

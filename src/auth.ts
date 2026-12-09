@@ -12,6 +12,9 @@ const loginSchema = z.object({
 })
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+    session: {
+        strategy: "jwt",
+    },
 
     providers: [
         Credentials({
@@ -33,7 +36,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                     where: eq(users.email, email),
                 })
                 
-                if (!user) {
+                if (!user || !user.isActive) {
                     return null
                 }
 
@@ -57,10 +60,23 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     ],
 
     callbacks: {
-        jwt({ token, user }) {
+        async jwt({ token, user }) {
             if (user?.id) {
-            token.id = user.id
-            token.role = user.role
+                token.id = user.id
+                token.role = user.role
+            }
+
+            if (token.id) {
+                const currentUser = await db.query.users.findFirst({
+                    columns: {
+                        isActive: true,
+                    },
+                    where: eq(users.id, token.id),
+                    })
+
+                if (!currentUser?.isActive) {
+                    return null
+                }
             }
 
             return token

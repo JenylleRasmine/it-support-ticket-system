@@ -4,7 +4,7 @@ import { auth } from "@/auth"
 import { db } from "@/db"
 import { tickets, requesters, categories, users, ticketActivity, type TicketPriority } from "@/db/schema"
 import { canEditTicket, canAssignOtherAgents } from "@/lib/permissions"
-import { eq } from "drizzle-orm"
+import { eq, and } from "drizzle-orm"
 import { updateTicketSchema, type UpdateTicketSchema } from "./schema"
 
 export type UpdatedTicket = {
@@ -191,13 +191,14 @@ export async function updateTicket(
                         name: users.name
                     })
                     .from(users)
-                    .where(
-                        eq(users.id, updatedValues.assignedAgentId)
-                    )
+                    .where(and(
+                        eq(users.id, updatedValues.assignedAgentId),
+                        eq(users.isActive, true)
+                    ))
                     .limit(1)
 
                 if (!newAssignedName) {
-                    throw new Error("Assigned agent not found");
+                    throw new Error("Selected assignee does not exist or is inactive");
                 }
 
                 activities.push({

@@ -179,7 +179,7 @@ export default function TicketEditForm({
             {error && (
                 <div
                     role="alert"
-                    className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                    className="mb-5 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
                 >
                     {error}
                 </div>
@@ -228,10 +228,11 @@ export default function TicketEditForm({
                             <strong>Assigned Agent:</strong> {updatedTicket.assignedAgentName}
                         </p>
 
-                        <Link href={`/tickets/${updatedTicket.id}`}>
-                            <Button className="mt-3 w-full">
-                                View Ticket
-                            </Button>   
+                        <Link 
+                            href={`/tickets/${updatedTicket.id}`}
+                            className="mt-3 self-start w-full group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px"
+                        >
+                            View Ticket  
                         </Link>
                     </CardContent>
                 </Card>

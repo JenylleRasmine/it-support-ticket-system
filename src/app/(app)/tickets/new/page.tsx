@@ -3,7 +3,7 @@ import { auth } from "@/auth"
 import { db } from "@/db"
 import { categories, requesters, users } from "@/db/schema"
 import { canAssignOtherAgents } from "@/lib/permissions"
-import { asc } from "drizzle-orm"
+import { asc, eq } from "drizzle-orm"
 
 import TicketForm from "./TicketForm"
 
@@ -48,11 +48,12 @@ export default async function New() {
                 email: users.email,
             })
             .from(users)
+            .where(eq(users.isActive, true))
             .orderBy(asc(users.name))
         }
     
     return (
-        <section className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
             <div>
                 <h1 className="text-2xl font-semibold">Create Ticket</h1>
                 <p className="text-sm text-muted-foreground">Create a new support ticket</p>
@@ -69,6 +70,6 @@ export default async function New() {
                 canAssignOtherUsers={canAssign}
                 assignableUsers={assignableUsers}
             />
-        </section>
+        </div>
     )
 }

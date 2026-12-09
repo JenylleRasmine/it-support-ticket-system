@@ -73,11 +73,12 @@ export default async function EditTicket({
                 email: users.email,
             })
             .from(users)
+            .where(eq(users.isActive, true))
             .orderBy(asc(users.name))
     }
 
     return (
-        <section className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
             <div>
                 <h1 className="text-2xl font-semibold">Update Ticket</h1>
                 <p className="text-sm text-muted-foreground">Update the support ticket</p>
@@ -94,6 +95,6 @@ export default async function EditTicket({
                 canAssignOtherUsers={canAssign}
                 assignableUsers={assignableUsers}
             />
-        </section>
+        </div>
     )
 }

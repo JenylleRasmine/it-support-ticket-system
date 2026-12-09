@@ -6,6 +6,7 @@ import {
     timestamp,
     uuid,
     varchar,
+    boolean,
 } from "drizzle-orm/pg-core";
 
 export const userRoleEnum = pgEnum("user_role", [
@@ -59,6 +60,8 @@ export const users = pgTable("users", {
       .unique(),
 
   role: userRoleEnum("role").notNull().default("agent"),
+
+  isActive: boolean("is_active").notNull().default(true),
 
   passwordHash: text("password_hash").notNull(),
 

@@ -3,7 +3,7 @@
 import { auth } from "@/auth"
 import { db } from "@/db"
 import { tickets, requesters, categories, users, ticketActivity, type TicketPriority } from "@/db/schema"
-import { eq } from "drizzle-orm"
+import { eq, and } from "drizzle-orm"
 
 import { createTicketSchema, type CreateTicketSchema } from "./schema"
 
@@ -99,13 +99,16 @@ export async function createTicket( data: CreateTicketSchema): Promise<CreateTic
                 id: users.id,
             })
             .from(users)
-            .where(eq(users.id, assignedAgentId))
+            .where(and(
+                eq(users.id, assignedAgentId),
+                eq(users.isActive, true)
+            ))
             .limit(1)
 
         if (!assignedUser) {
             return {
                 success: false,
-                error: "Selected assignee does not exist",
+                error: "Selected assignee does not exist or is inactive",
             }
         }
 

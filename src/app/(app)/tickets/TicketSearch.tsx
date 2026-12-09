@@ -76,6 +76,7 @@ export default function TicketSearch({
             <Input 
                 type="search"
                 name="q"
+                autoComplete="off"
                 placeholder="Search tickets..."
                 value={query}
                 onChange={(e) => {

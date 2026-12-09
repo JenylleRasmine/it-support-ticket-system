@@ -23,8 +23,11 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
+import { Eye, EyeOff } from "lucide-react"
+
 export default function LoginForm() {
   const [error, setError] = useState<string | null>(null)
+  const [showPassword, setShowPassword] = useState(false)
 
   const form = useForm<LoginSchema>({
     resolver: zodResolver(loginSchema),
@@ -54,12 +57,13 @@ export default function LoginForm() {
       <CardContent>
         <form id="form-login" onSubmit={form.handleSubmit(onSubmit)}>
           <FieldGroup>
-              {error && (
-                <p className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-             <Controller
+            {error && (
+              <p className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+
+            <Controller
               name="email"
               control={form.control}
               render={({ field, fieldState }) => (
@@ -81,6 +85,7 @@ export default function LoginForm() {
                 </Field>
               )}
             />
+
             <Controller
               name="password"
               control={form.control}
@@ -89,14 +94,31 @@ export default function LoginForm() {
                   <FieldLabel htmlFor="form-login-password">
                     Password
                   </FieldLabel>
-                  <Input
-                    {...field}
-                    id="form-login-password"
-                    type="password"
-                    aria-invalid={fieldState.invalid}
-                    placeholder="Password"
-                    autoComplete="current-password"
-                  />
+                  
+                  <div className="relative">
+                      <Input
+                          {...field}
+                          id="form-login-password"
+                          type={showPassword ? "text" : "password"}
+                          aria-invalid={fieldState.invalid}
+                          placeholder="Password"
+                          autoComplete="current-password"
+                      />
+
+                      <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                      >
+                          {showPassword ? (
+                              <EyeOff className="size-4" />
+                          ) : (
+                              <Eye className="size-4" />
+                          )}
+                      </button>
+                  </div>
+
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}
