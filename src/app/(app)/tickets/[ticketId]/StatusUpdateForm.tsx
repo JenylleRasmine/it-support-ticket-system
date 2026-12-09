@@ -80,7 +80,11 @@ export default function StatusUpdateForm({
                     </Select>
                 </div>
         
-                <Button disabled={isPending || status === currentStatus} onClick={handleClick}>
+                <Button 
+                    className={isPending ? "cursor-not-allowed" : "cursor-pointer"}
+                    disabled={isPending || status === currentStatus} 
+                    onClick={handleClick}
+                >
                     {isPending ? "Updating..." : "Update Status"}
                 </Button>
             </div>

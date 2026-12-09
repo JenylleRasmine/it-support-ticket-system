@@ -7,7 +7,7 @@ import { Eye, EyeOff } from "lucide-react"
 
 import { resetPasswordSchema, type ResetPasswordSchema, } from "./schema"
 
-import { resetUserPassword } from "./action"
+import { resetUserPassword } from "./actions"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -171,7 +171,11 @@ export default function UserResetPasswordForm({
                 />
             </FieldGroup>
 
-            <Button type="submit" disabled={isSubmitting}>
+            <Button 
+                className={isSubmitting ? "cursor-not-allowed" : "cursor-pointer"}
+                type="submit" 
+                disabled={isSubmitting}
+            >
                 {isSubmitting ? "Resetting Password..." : "Reset Password"}
             </Button>
         </form>

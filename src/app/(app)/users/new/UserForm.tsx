@@ -333,7 +333,7 @@ export default function UserForm() {
                     <Button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full mt-6"
+                        className={`w-full mt-6 ${isSubmitting ? "cursor-not-allowed" : "cursor-pointer"}`}
                     >
                         {isSubmitting ? "Creating..." : "Create User"}
                     </Button>

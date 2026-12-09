@@ -27,10 +27,11 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 
-import { SquarePen, Archive } from "lucide-react"
+import { SquarePen } from "lucide-react"
 
 import TicketSearch from "./TicketSearch"
 import TicketFilters from "./TicketFilters"
+import TicketArchiveButton from "./[ticketId]/TicketArchiveButton"
 
 export default async function Tickets({
   searchParams,
@@ -61,8 +62,8 @@ export default async function Tickets({
     clearFiltersParams.set("q", searchQuery)
   }
 
-  if (filter === "assigned") {
-    clearFiltersParams.set("filter", "assigned")
+  if (filter) {
+    clearFiltersParams.set("filter", filter)
   }
 
   const clearFiltersHref = clearFiltersParams.size > 0
@@ -83,7 +84,7 @@ export default async function Tickets({
     const params = new URLSearchParams()
 
     if (searchQuery) params.set("q", searchQuery)
-    if (filter === "assigned") params.set("filter", "assigned")
+    if (filter) params.set("filter", filter)
     if (status) params.set("status", status)
     if (priority) params.set("priority", priority)
     if (category) params.set("category", category)
@@ -101,6 +102,11 @@ export default async function Tickets({
   const visibilityCondition = canViewAll && filter !== "assigned"
     ? undefined
     : eq(tickets.assignedAgentId, session.user.id)
+  
+  const archiveCondition = eq(
+    tickets.isArchived,
+    filter === "archived"
+  )
 
   const searchCondition = searchQuery
     ? or (
@@ -165,6 +171,7 @@ export default async function Tickets({
   
   const ticketConditions = and(
     visibilityCondition,
+    archiveCondition,
     searchCondition,
     statusCondition,
     priorityCondition,
@@ -212,6 +219,7 @@ export default async function Tickets({
       assigneeName: users.name,
       categoryName: categories.name,
       createdAt: tickets.createdAt,
+      isArchived: tickets.isArchived,
     })
     .from(tickets)
     .innerJoin(
@@ -230,11 +238,18 @@ export default async function Tickets({
     .orderBy(desc(tickets.createdAt), desc(tickets.id))
     .limit(limit)
     .offset(offset)
+  
+  const pageTitle =
+    filter === "archived"
+        ? "Archived Tickets"
+        : filter === "assigned"
+            ? "Assigned to Me"
+            : "All Tickets"
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Tickets</h1>
+        <h1 className="text-2xl font-semibold">{pageTitle}</h1>
         <p className="text-sm text-muted-foreground">
           Manage and track support requests.
         </p>
@@ -267,18 +282,18 @@ export default async function Tickets({
                 Clear Filters
               </Link>
 
-              <Button type="submit">
+              <Button type="submit" className="cursor-pointer">
                 Apply
               </Button>
             </div>
           </div>
         </div>
 
-        {filter === "assigned" && (
+        {filter && (
           <input
             type="hidden"
             name="filter"
-            value="assigned"
+            value={filter}
           />
         )}
       </form>
@@ -341,13 +356,33 @@ export default async function Tickets({
                     {formatDate(ticket.createdAt)}
                   </TableCell>
 
-                  <TableCell className="flex gap-2">
-                    <Link href={`/tickets/${ticket.id}`}>
-                        <SquarePen className="size-4"/>
-                    </Link>                                   
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                        <Link
+                          href={`/tickets/${ticket.id}`}
+                          aria-label={`View ticket: ${ticket.title}`}
+                          className="inline-flex items-center justify-center rounded-md p-2 hover:bg-accent"
+                        >
+                          <SquarePen className="size-4" />
+                        </Link>
 
-                    <Archive className="size-4"/>
-                </TableCell>
+                        {filter === "archived" ? (
+                            <TicketArchiveButton
+                                ticketId={ticket.id}
+                                isArchived={ticket.isArchived}
+                                compact
+                            />
+                        ) : (
+                            (ticket.status === "resolved" || ticket.status === "closed") && (
+                                <TicketArchiveButton
+                                    ticketId={ticket.id}
+                                    isArchived={ticket.isArchived}
+                                    compact
+                                />
+                            )
+                        )}
+                    </div>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

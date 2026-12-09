@@ -4,6 +4,7 @@ import {
   UserRound,
   Plus,
   Inbox,
+  Archive,
 } from "lucide-react"
 
 export const navMain= [
@@ -21,6 +22,11 @@ export const navMain= [
         label: "Assigned to Me",
         href: "/tickets?filter=assigned",
         icon: Inbox,
+    },
+    {
+        label: "Archived Tickets",
+        href: "/tickets?filter=archived",
+        icon: Archive,
     },
     {
         label: "Create Ticket",

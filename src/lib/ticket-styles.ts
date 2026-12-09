@@ -39,3 +39,8 @@ export function getPriorityColor(priority: TicketPriority): string {
       return ""
   }
 }
+
+// Archive badge colors
+export function getArchiveColor(): string {
+    return "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950 dark:text-amber-300 dark:border-amber-800"
+}

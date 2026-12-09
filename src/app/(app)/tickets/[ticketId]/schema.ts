@@ -5,3 +5,6 @@ export const updateTicketStatusSchema = z.object({
     status: z.enum(["open", "in_progress", "resolved", "closed"])
 })
 
+export const archiveTicketSchema = z.object({
+    ticketId: z.uuid(),
+})

@@ -36,6 +36,20 @@
       "when": 1796289392683,
       "tag": "0004_volatile_naoko",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796778055651,
+      "tag": "0005_familiar_squadron_supreme",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796830446417,
+      "tag": "0006_smart_inertia",
+      "breakpoints": true
     }
   ]
 }

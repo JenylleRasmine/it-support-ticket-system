@@ -5,8 +5,9 @@ import { tickets, requesters, categories, users, ticketActivity } from "@/db/sch
 import { eq, and, desc } from "drizzle-orm"
 import { canViewAllTickets } from "@/lib/permissions"
 import StatusUpdateForm from "./StatusUpdateForm"
+import TicketArchiveButton from "./TicketArchiveButton"
 import { ticketStatusOptions, ticketPriorityOptions } from "@/constants/tickets"
-import {getStatusColor, getPriorityColor} from "@/lib/ticket-styles"
+import {getStatusColor, getPriorityColor, getArchiveColor} from "@/lib/ticket-styles"
 
 import { Badge } from "@/components/ui/badge"
 
@@ -36,6 +37,7 @@ export default async function TicketDetails({
         assigneeName: users.name,
         categoryName: categories.name,
         createdAt: tickets.createdAt,
+        isArchived: tickets.isArchived,
     })
     .from(tickets)
     .innerJoin(
@@ -104,6 +106,12 @@ export default async function TicketDetails({
                     >
                         {ticketPriorityOptions[ticketDetail.priority].label}
                     </Badge>
+
+                    {ticketDetail.isArchived && (
+                        <Badge variant="outline" className={getArchiveColor()}>
+                            Archived
+                        </Badge>
+                    )}
                 </div>
             </div>
 
@@ -131,14 +139,19 @@ export default async function TicketDetails({
                 </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-                <StatusUpdateForm
-                    ticketId={ticketDetail.id}
-                    currentStatus={ticketDetail.status}
-                />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {!ticketDetail.isArchived && (
+                    <StatusUpdateForm
+                        ticketId={ticketDetail.id}
+                        currentStatus={ticketDetail.status}
+                    />
+                )}
+
                 <div className="rounded-lg border p-4">
                     <p className="font-semibold">Update Ticket</p>
-                    <p className="text-sm text-muted-foreground">Change current ticket information</p>  
+                    <p className="text-sm text-muted-foreground">
+                        Change current ticket information
+                    </p>
                     <Link
                         href={`/tickets/${ticketDetail.id}/edit`}
                         className="mt-3 w-full group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-p"
@@ -146,6 +159,26 @@ export default async function TicketDetails({
                         Update Ticket
                     </Link>
                 </div>
+
+                {(ticketDetail.isArchived ||
+                    ticketDetail.status === "resolved" ||
+                    ticketDetail.status === "closed") && (
+                    <div className="rounded-lg border p-4">
+                        <p className="font-semibold">Archive Ticket</p>
+                        <p className="text-sm text-muted-foreground">
+                            {ticketDetail.isArchived
+                                ? "Restore this ticket to the active ticket list."
+                                : "Move this completed ticket to the archive."}
+                        </p>
+
+                        <div className="mt-3">
+                            <TicketArchiveButton
+                                ticketId={ticketDetail.id}
+                                isArchived={ticketDetail.isArchived}
+                            />
+                        </div>
+                    </div>
+                )}
             </div>
 
             <div className="rounded-lg border p-4">

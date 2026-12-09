@@ -44,6 +44,8 @@ export const activityTypeEnum = pgEnum("activity_type", [
   "description_changed",
   "category_changed",
   "requester_changed",
+  "ticket_archived",
+  "ticket_restored",
 ])
 
 export const users = pgTable("users", {
@@ -194,6 +196,10 @@ export const tickets = pgTable(
     closedAt: timestamp("closed_at", {
       withTimezone: true,
     }),
+
+    isArchived: boolean("is_archived")
+      .notNull()
+      .default(false),
   },
   (table) => [
     index("tickets_requester_id_idx").on(table.requesterId),

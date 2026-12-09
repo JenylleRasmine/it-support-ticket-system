@@ -190,7 +190,7 @@ export default async function Users({
                                 Clear Filter
                             </Link>
 
-                            <Button type="submit">
+                            <Button type="submit" className="cursor-pointer">
                                 Apply
                             </Button>
                         </div>
@@ -254,7 +254,11 @@ export default async function Users({
                                     </TableCell>
 
                                     <TableCell className="flex gap-2">
-                                        <Link href={`/users/${user.id}`}>
+                                        <Link 
+                                            href={`/users/${user.id}`}
+                                            aria-label={`View User: ${user.name}`}
+                                            className="inline-flex items-center justify-center rounded-md p-2 hover:bg-accent"
+                                        >
                                             <SquarePen className="size-4"/>
                                         </Link>                                   
                                     </TableCell>

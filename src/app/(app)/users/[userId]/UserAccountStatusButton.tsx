@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { deactivateUser, reactivateUser} from "./action"
+import { deactivateUser, reactivateUser} from "./actions"
 
 interface UserAccountStatusButtonProps {
     userId: string
@@ -15,36 +15,34 @@ export default function UserAccountStatusButton({
     isActive,
 }: UserAccountStatusButtonProps) {
     const router = useRouter()
-    const [isPending, setIsPending] = useState(false)
+    const [isPending, startTransition] = useTransition()
     const [error, setError] = useState<string | null>(null)
 
-    async function handleAccountStatus() {
-        setIsPending(true)
+    function handleAccountStatus() {
         setError(null)
 
-        try {
+        startTransition(async () => {
             const result = isActive
                 ? await deactivateUser(userId)
                 : await reactivateUser(userId)
 
-            if (!result.success) {
+            if (result.success) {
+                router.refresh()
+            } else {
                 setError(result.error)
-                return
             }
-
-            router.refresh()
-        } catch {
-            setError("Something went wrong. Please try again.")
-        } finally {
-            setIsPending(false)
-        }
+        })
     }
 
     return (
         <div className="flex flex-col gap-2 w-full">
             <Button
                 variant={isActive ? "destructive" : "default"}
-                className={!isActive ? "bg-green-600/30 text-green-600 hover:bg-green-600/50" : ""}
+                className={`${
+                    !isActive
+                        ? "bg-green-600/30 text-green-600 hover:bg-green-600/50"
+                        : ""
+                } ${isPending ? "cursor-not-allowed" : "cursor-pointer"}`}
                 onClick={handleAccountStatus}
                 disabled={isPending}
             >

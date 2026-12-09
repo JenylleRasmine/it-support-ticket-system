@@ -588,7 +588,7 @@ export default function TicketEditForm({
                     <Button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full"
+                        className={`w-full ${isSubmitting ? "cursor-not-allowed" : "cursor-pointer"}`}
                     >
                         {isSubmitting ? "Updating..." : "Update Ticket"}
                     </Button>
