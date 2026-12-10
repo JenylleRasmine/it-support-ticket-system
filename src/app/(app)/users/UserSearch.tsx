@@ -34,9 +34,15 @@ export default function UserSearch({
         const controller = new AbortController()
 
         async function searchUser() {
-            if (!debouncedQuery.trim()) return
+            if (!debouncedQuery.trim()) {
+                setSuggestions([])
+                setSuggestionsQuery("")
+                setIsLoading(false)
+                return
+            }
 
             setIsLoading(true)
+            setSuggestions([])
 
             try {
                 const response = await fetch(

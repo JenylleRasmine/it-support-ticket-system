@@ -97,6 +97,18 @@ export async function updateUser( data: UpdateUserSchema): Promise<UpdatedUserRe
         }
 
     } catch (error) {
+        if (
+            error &&
+            typeof error === "object" &&
+            "code" in error &&
+            error.code === "23505"
+        ) {
+            return {
+                success: false,
+                error: "A user with this email already exists.",
+            }
+        }
+
         console.error("Failed to update user:", error)
 
         return {

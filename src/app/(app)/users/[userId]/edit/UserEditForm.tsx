@@ -5,7 +5,7 @@ import { useState } from "react"
 
 import { updateUserSchema, type UpdateUserSchema } from "./schema"
 import { userRoles, userRoleOptions } from "@/constants/users"
-import { updateUser, type UpdatedUser } from "./action"
+import { updateUser, type UpdatedUser } from "./actions"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -75,7 +75,12 @@ export default function UserEditForm({user}: UserEditFormProps) {
 
             setUpdatedUser(result.user)
             setSuccess("User updated successfully.")
-            form.reset()
+            form.reset({
+                userId: result.user.id,
+                name: result.user.name,
+                email: result.user.email,
+                role: result.user.role,
+            })
 
         } catch (error) {
             console.error("Failed to update user:", error)
@@ -114,7 +119,7 @@ export default function UserEditForm({user}: UserEditFormProps) {
                         <CardTitle>User Updated Successfully</CardTitle>
                     </CardHeader>
 
-                    <CardContent className="space-y-2">
+                    <CardContent className="flex flex-col gap-2">
                         <p>
                             <strong>Name:</strong> {updatedUser.name}
                         </p>

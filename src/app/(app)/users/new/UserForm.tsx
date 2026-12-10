@@ -5,7 +5,7 @@ import { useState } from "react"
 
 import { createUserSchema, type CreateUserSchema } from "./schema"
 import { userRoles, userRoleOptions } from "@/constants/users"
-import { createUser, type CreatedUser } from "./action"
+import { createUser, type CreatedUser } from "./actions"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -112,7 +112,7 @@ export default function UserForm() {
                         <CardTitle>User Created Successfully</CardTitle>
                     </CardHeader>
 
-                    <CardContent className="space-y-2">
+                    <CardContent className="flex flex-col gap-2">
                         <p>
                             <strong>Name:</strong> {createdUser.name}
                         </p>

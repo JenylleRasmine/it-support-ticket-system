@@ -32,9 +32,15 @@ export default function TicketSearch({
         const controller = new AbortController()
 
         async function searchTickets() {
-            if (!debouncedQuery.trim()) return
+            if (!debouncedQuery.trim()) {
+                setSuggestions([])
+                setSuggestionsQuery("")
+                setIsLoading(false)
+                return
+            }
 
             setIsLoading(true)
+            setSuggestions([])
 
             try {
                 const response = await fetch(

@@ -12,8 +12,11 @@ export type UpdatedTicket = {
     title: string
     description: string
     priority: TicketPriority
+    requesterId: string
     requesterName: string
+    categoryId: string
     categoryName: string
+    assignedAgentId: string
     assignedAgentName: string
 }
 
@@ -241,6 +244,9 @@ export async function updateTicket(
                     requesterName: requesters.name,
                     categoryName: categories.name,
                     assignedAgentName: users.name,
+                    requesterId: tickets.requesterId,
+                    categoryId: tickets.categoryId,
+                    assignedAgentId: tickets.assignedAgentId,
                 })
                 .from(tickets)
                 .innerJoin(

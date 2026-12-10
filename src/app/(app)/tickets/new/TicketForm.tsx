@@ -188,7 +188,7 @@ export default function TicketForm({
                         <CardTitle>Ticket Created Successfully</CardTitle>
                     </CardHeader>
 
-                    <CardContent className="space-y-2">
+                    <CardContent className="flex flex-col gap-2">
                         <p>
                             <strong>Ticket ID:</strong> {createdTicket.id}
                         </p>

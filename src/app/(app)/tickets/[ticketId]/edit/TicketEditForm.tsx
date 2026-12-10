@@ -160,7 +160,15 @@ export default function TicketEditForm({
 
             setUpdatedTicket(result.ticket)
             setSuccess("Ticket updated successfully.")
-            form.reset(data)
+            form.reset({
+                ticketId: result.ticket.id,
+                requesterId: result.ticket.requesterId,
+                title: result.ticket.title,
+                description: result.ticket.description,
+                categoryId: result.ticket.categoryId,
+                priority: result.ticket.priority,
+                assignedAgentId: result.ticket.assignedAgentId,
+            })              
             setRequesterSearch("")
 
         } catch (error) {
@@ -200,7 +208,7 @@ export default function TicketEditForm({
                         <CardTitle>Ticket Updated Successfully</CardTitle>
                     </CardHeader>
 
-                    <CardContent className="space-y-2">
+                    <CardContent className="flex flex-col gap-2">
                         <p>
                             <strong>Ticket ID:</strong> {updatedTicket.id}
                         </p>
