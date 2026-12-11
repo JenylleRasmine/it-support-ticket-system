@@ -115,27 +115,21 @@ export default async function Requester({
                 </p>
             </div>
 
-            <div className="flex flex-col gap-1">
-                <h2 className="font-semibold">Search</h2> 
-
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <form action="/requesters" method="GET" className="min-w-0 flex-1">
-                        <div key={requesterControlsKey} className="flex flex-wrap items-center gap-3">
-                            <div className="w-full sm:w-auto sm:min-w-85">
-                                <RequesterSearch initialQuery={searchQuery}/>
-                            </div>
-                        
-                        </div>
-                    </form>
-
-                    <Link 
-                        href="/requesters/new"
-                        className="self-start w-fit group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px"
-                    >
-                        Add Requester
-                    </Link>
+            <form action="/requesters" method="GET" className="min-w-0 flex-1">
+                <div key={requesterControlsKey} className="flex flex-col gap-53">
+                    <div className="flex flex-col gap-1 w-full sm:w-auto sm:max-w-lg">
+                        <h2 className="font-semibold">Search</h2> 
+                        <RequesterSearch initialQuery={searchQuery}/>
+                    </div>                
                 </div>
-            </div>
+            </form>
+
+            <Link 
+                href="/requesters/new"
+                className="self-start sm:self-end w-fit group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px"
+            >
+                Add Requester
+            </Link>
 
             {requesterList.length === 0 ? (
                 <p className="text-muted-foreground">No requester found.</p>

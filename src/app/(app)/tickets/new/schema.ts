@@ -11,7 +11,7 @@ export const createTicketSchema = z.object({
         .string()
         .trim()
         .min(10, "Description must be at least 10 characters long"),
-    categoryId: z.uuid(),
+    categoryId: z.uuid().nullable(),
     priority: z.enum(["low", "medium", "high", "urgent"]),
     assignedAgentId: z.uuid(),
 });

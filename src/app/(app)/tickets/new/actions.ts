@@ -77,19 +77,18 @@ export async function createTicket( data: CreateTicketSchema): Promise<CreateTic
         }
 
         // Check if category exists
-        const [category] = await db 
-            .select({ id: categories.id })
-            .from(categories)
-            .where(eq(
-                categories.id,
-                result.data.categoryId
-            ))
-            .limit(1)
+        if (result.data.categoryId !== null) {
+            const [category] = await db
+                .select({ id: categories.id })
+                .from(categories)
+                .where(eq(categories.id, result.data.categoryId))
+                .limit(1)
 
-        if (!category) {
-            return {
-                success: false,
-                error: "Selected category does not exist"
+            if (!category) {
+                return {
+                    success: false,
+                    error: "Selected category does not exist",
+                }
             }
         }
 

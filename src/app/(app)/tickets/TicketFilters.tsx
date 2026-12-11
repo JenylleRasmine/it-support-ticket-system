@@ -63,7 +63,13 @@ export default function TicketFilters({
         (ticketCategory) => ticketCategory.id === initialCategory
     )
 
-    const [category, setCategory] = useState<string>(selectedCategory ? selectedCategory.id : "all")
+    const [category, setCategory] = useState<string>(
+        initialCategory === "uncategorized"
+            ? "uncategorized"
+            : selectedCategory
+                ? selectedCategory.id
+                : "all"
+    )
 
     const selectedAssignee = assignees.find(
         (ticketAssignee) => ticketAssignee.id === initialAssignee
@@ -76,7 +82,7 @@ export default function TicketFilters({
     )
 
     return (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="flex flex-col sm:flex-row gap-3">
             {/* Ticket Status */}
             <div className="w-full">
                 <Select
@@ -156,7 +162,11 @@ export default function TicketFilters({
                         <SelectValue placeholder="All categories">
                             {category === "all"
                                 ? "All categories"
-                                : categories.find((ticketCategory) => ticketCategory.id === category)?.name}
+                                : category === "uncategorized"
+                                    ? "Uncategorized"
+                                    : categories.find(
+                                        (ticketCategory) => ticketCategory.id === category
+                                    )?.name}
                         </SelectValue>
                     </SelectTrigger>
 
@@ -166,8 +176,15 @@ export default function TicketFilters({
                                 All categories
                             </SelectItem>
 
+                            <SelectItem value="uncategorized">
+                                Uncategorized
+                            </SelectItem>
+
                             {categories.map((ticketCategory) => (
-                                <SelectItem key={ticketCategory.id} value={ticketCategory.id}>
+                                <SelectItem
+                                    key={ticketCategory.id}
+                                    value={ticketCategory.id}
+                                >
                                     {ticketCategory.name}
                                 </SelectItem>
                             ))}

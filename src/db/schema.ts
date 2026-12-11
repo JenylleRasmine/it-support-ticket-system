@@ -165,9 +165,8 @@ export const tickets = pgTable(
       }),
 
     categoryId: uuid("category_id")
-      .notNull()
       .references(() => categories.id, {
-        onDelete: "restrict",
+          onDelete: "set null",
       }),
 
     createdByUserId: uuid("created_by_user_id")

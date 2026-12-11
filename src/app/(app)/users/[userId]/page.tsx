@@ -53,7 +53,7 @@ export default async function UserDetails({
             {/* Page Heading */}
             <div className="flex flex-col gap-1">
                 <p className="text-sm text-muted-foreground">
-                    Users / User Details
+                    User Details
                 </p>
 
                 <h1 className="text-2xl font-semibold">
@@ -66,7 +66,7 @@ export default async function UserDetails({
             </div>
 
             {/* User Information */}
-            <section className="flex flex-col gap-5 rounded-xl border bg-card p-5">
+            <div className="flex flex-col gap-5 rounded-xl border p-5">
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold">User Information</h2>
 
@@ -109,16 +109,16 @@ export default async function UserDetails({
                         </p>
                     </div>
                 </div>
-            </section>
+            </div>
 
             {/* Account Actions */}
-            <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
                 <h2 className="font-semibold">Account Actions</h2>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Link
                         href={`/users/${userDetail.id}/edit`}
-                        className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                        className="inline-flex h-8 items-center justify-center gap-1.5 group/button shrink-0 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-p"
                     >
                         <Pencil className="size-4" />
                         Edit User
@@ -129,10 +129,10 @@ export default async function UserDetails({
                         isActive={userDetail.isActive}
                     />
                 </div>
-            </section>
+            </div>
 
             {/* Security */}
-            <section className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+            <div className="flex flex-col gap-3 rounded-xl border bg-card p-5">
                 <div className="flex items-center gap-2">
                     <ShieldCheck className="size-5 text-muted-foreground" />
                     <h2 className="font-semibold">Security</h2>
@@ -156,7 +156,7 @@ export default async function UserDetails({
                         <UserResetPasswordForm userId={userDetail.id} />
                     </div>
                 </details>
-            </section>
+            </div>
         </div>
     )
 }

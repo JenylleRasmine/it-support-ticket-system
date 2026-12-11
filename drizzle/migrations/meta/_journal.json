@@ -50,6 +50,13 @@
       "when": 1796830446417,
       "tag": "0006_smart_inertia",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796943181002,
+      "tag": "0007_fair_malcolm_colcord",
+      "breakpoints": true
     }
   ]
 }

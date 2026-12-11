@@ -53,7 +53,7 @@ export async function updateRequester( data: UpdateRequesterSchema): Promise<Upd
     }
 
     try {
-        // Check if another user already uses this email
+        // Check if another requester already uses this email
         const existingEmail = await db.query.requesters.findFirst({
             where: and(
                 eq(requesters.email, result.data.email),
@@ -68,7 +68,7 @@ export async function updateRequester( data: UpdateRequesterSchema): Promise<Upd
             }
         }
 
-        // Update user
+        // Update requester
         const [updatedRequester] = await db
             .update(requesters)
             .set({

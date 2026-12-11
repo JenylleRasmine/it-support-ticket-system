@@ -62,7 +62,7 @@ export default async function RequesterDetails({
             </div>
 
             {/* User Information */}
-            <section className="flex flex-col gap-5 rounded-xl border bg-card p-5">
+            <div className="flex flex-col gap-5 rounded-xl border p-5">
                 <div className="flex items-center justify-between">
                     <h2 className="font-semibold">Requester Information</h2>
                 </div>
@@ -104,23 +104,23 @@ export default async function RequesterDetails({
                         </p>
                     </div>
                 </div>
-            </section>
+            </div>
 
             {/* Account Actions */}
-            <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
                 <h2 className="font-semibold">Account Actions</h2>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <Link
                         href={`/requesters/${requesterDetail.id}/edit`}
-                        className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-2.5 text-sm font-medium whitespace-nowrap transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                        className="inline-flex h-8 items-center justify-center gap-1.5 group/button shrink-0 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-p"
                     >
                         <Pencil className="size-4" />
                         Edit Requester
                     </Link>
 
                 </div>
-            </section>
+            </div>
 
         </div>
     )

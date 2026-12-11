@@ -1,7 +1,7 @@
 import { auth } from "@/auth"
 import { db } from "@/db"
 import { tickets, requesters, categories, users } from "@/db/schema"
-import { eq, desc, and, or, ilike, asc, count } from "drizzle-orm"
+import { eq, desc, and, or, ilike, asc, count, isNull } from "drizzle-orm"
 import { canViewAllTickets } from "@/lib/permissions"
 import { 
   ticketStatusOptions, 
@@ -146,12 +146,15 @@ export default async function Tickets({
     .orderBy(asc(categories.name))
   
   const selectedCategory = activeCategories.find(
-    (ticketCategory) => ticketCategory.id === category
+      (ticketCategory) => ticketCategory.id === category
   )
 
-  const categoryCondition = selectedCategory
-    ? eq(tickets.categoryId, selectedCategory.id)
-    : undefined
+  const categoryCondition =
+      category === "uncategorized"
+          ? isNull(tickets.categoryId)
+          : selectedCategory
+              ? eq(tickets.categoryId, selectedCategory.id)
+              : undefined
 
   const assignees = await db
     .select({
@@ -230,7 +233,7 @@ export default async function Tickets({
       users,
       eq(tickets.assignedAgentId, users.id)
     )
-    .innerJoin(
+    .leftJoin(
       categories,
       eq(tickets.categoryId, categories.id)
     )
@@ -255,26 +258,30 @@ export default async function Tickets({
         </p>
       </div>
 
-      <form action="/tickets" method="GET">
+      <div>
+
+      </div>
+      <form action="/tickets" method="GET" className="min-w-0 flex-1">
         <div key={ticketControlsKey} className="flex flex-col gap-5">
-          <div className="flex flex-col gap-1 w-full">
+          <div className="flex flex-col gap-1 w-full sm:w-auto sm:max-w-lg">
             <h2 className="font-semibold">Search</h2>
             <TicketSearch initialQuery={searchQuery} />
           </div>
 
-          <div className="flex flex-col gap-1 w-full">
+          <div className="flex flex-col gap-1">
             <h2 className="font-semibold">Filters</h2>
-            <TicketFilters
-              initialStatus={status}
-              initialPriority={priority}
-              initialCategory={category}
-              categories={activeCategories}
-              initialAssignee={assignee}
-              assignees={assignees}
-              showAssigneeFilter={showAssigneeFilter}
-              currentUserId={session.user.id}
-            />
-            <div className="flex items-center justify-end gap-3 mt-2">
+            <div className="flex flex-wrap gap-2 items-center">
+              <TicketFilters
+                initialStatus={status}
+                initialPriority={priority}
+                initialCategory={category}
+                categories={activeCategories}
+                initialAssignee={assignee}
+                assignees={assignees}
+                showAssigneeFilter={showAssigneeFilter}
+                currentUserId={session.user.id}
+              />
+
               <Link
                 href={clearFiltersHref}
                 className="text-sm text-muted-foreground hover:text-foreground"
@@ -297,6 +304,13 @@ export default async function Tickets({
           />
         )}
       </form>
+
+      <Link 
+          href="/tickets/new"
+          className="self-start sm:self-end w-fit group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px"
+      >
+          Add Ticket
+      </Link>
 
       {ticketList.length === 0 ? (
         <p className="text-muted-foreground">No tickets found.</p>
@@ -332,7 +346,7 @@ export default async function Tickets({
                     )}
                   </TableCell>
 
-                  <TableCell>{ticket.categoryName}</TableCell>
+                  <TableCell>{ticket.categoryName ?? "Uncategorized"}</TableCell>
 
                   <TableCell>
                     <Badge

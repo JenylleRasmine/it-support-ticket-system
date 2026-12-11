@@ -97,7 +97,7 @@ export default function RequesterForm({ role } : RequesterFormProps ) {
                 </div>
             )}
             {createdRequester && (
-                <Card className="my-5">
+                <Card className="my-5 max-w-xl">
                     <CardHeader>
                         <CardTitle>Requester Created Successfully</CardTitle>
                     </CardHeader>

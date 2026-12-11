@@ -47,7 +47,7 @@ interface TicketEditFormProps {
         title: string
         description: string
         requesterId: string
-        categoryId: string
+        categoryId: string | null
         priority: UpdateTicketSchema["priority"]
         assignedAgentId: string
     }
@@ -203,7 +203,7 @@ export default function TicketEditForm({
                 </div>
             )}
             {updatedTicket && (
-                <Card className="my-5">
+                <Card className="my-5 max-w-xl">
                     <CardHeader>
                         <CardTitle>Ticket Updated Successfully</CardTitle>
                     </CardHeader>
@@ -229,7 +229,7 @@ export default function TicketEditForm({
                         </p>
 
                         <p>
-                            <strong>Category:</strong> {updatedTicket.categoryName}
+                            <strong>Category:</strong> {updatedTicket.categoryName ?? "Uncategorized"}
                         </p>
 
                         <p>
@@ -419,44 +419,53 @@ export default function TicketEditForm({
                                 name="categoryId"
                                 control={form.control}
                                 render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor="form-ticket-category">
-                                    Category
-                                    </FieldLabel>
+                                    <Field data-invalid={fieldState.invalid}>
+                                        <FieldLabel htmlFor="form-ticket-category">
+                                            Category
+                                        </FieldLabel>
 
-                                    <Select
-                                    items={categoryItems}
-                                    value={field.value}
-                                    onValueChange={field.onChange}
-                                    >
-                                    <SelectTrigger
-                                        id="form-ticket-category"
-                                        aria-invalid={fieldState.invalid}
-                                        className="w-full"
-                                    >
-                                        <SelectValue placeholder="Select a category" />
-                                    </SelectTrigger>
-
-                                    <SelectContent>
-                                        <SelectGroup>
-                                        {categoryItems.map((category) => (
-                                            <SelectItem
-                                            key={category.value}
-                                            value={category.value}
+                                        <Select
+                                            items={[
+                                                { value: "uncategorized", label: "Uncategorized" },
+                                                ...categoryItems,
+                                            ]}
+                                            value={field.value ?? "uncategorized"}
+                                            onValueChange={(value) =>
+                                                field.onChange(
+                                                    value === "uncategorized" ? null : value
+                                                )
+                                            }
+                                        >
+                                            <SelectTrigger
+                                                id="form-ticket-category"
+                                                aria-invalid={fieldState.invalid}
+                                                className="w-full"
                                             >
-                                                {category.label}
-                                            </SelectItem>
-                                        ))}
-                                        </SelectGroup>
-                                    </SelectContent>
-                                    </Select>
+                                                <SelectValue placeholder="Select a category" />
+                                            </SelectTrigger>
 
-                                    {fieldState.invalid && (
-                                    <FieldError
-                                        errors={[fieldState.error]}
-                                    />
-                                    )}
-                                </Field>
+                                            <SelectContent>
+                                                <SelectGroup>
+                                                    <SelectItem value="uncategorized">
+                                                        Uncategorized
+                                                    </SelectItem>
+
+                                                    {categoryItems.map((category) => (
+                                                        <SelectItem
+                                                            key={category.value}
+                                                            value={category.value}
+                                                        >
+                                                            {category.label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectGroup>
+                                            </SelectContent>
+                                        </Select>
+
+                                        {fieldState.invalid && (
+                                            <FieldError errors={[fieldState.error]} />
+                                        )}
+                                    </Field>
                                 )}
                             />
                             </FieldGroup>

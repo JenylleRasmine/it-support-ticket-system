@@ -14,8 +14,8 @@ export type UpdatedTicket = {
     priority: TicketPriority
     requesterId: string
     requesterName: string
-    categoryId: string
-    categoryName: string
+    categoryId: string | null
+    categoryName: string | null
     assignedAgentId: string
     assignedAgentName: string
 }
@@ -66,7 +66,7 @@ export async function updateTicket(
                     requesters, 
                     eq(tickets.requesterId, requesters.id)
                 )
-                .innerJoin(
+                .leftJoin(
                     categories, 
                     eq(tickets.categoryId, categories.id)
                 )
@@ -156,26 +156,33 @@ export async function updateTicket(
             }
 
             if (ticket.categoryId !== updatedValues.categoryId) {
-                const [newCategory] = await tx
-                    .select({
-                        name: categories.name
+                if (updatedValues.categoryId === null) {
+                    activities.push({
+                        ticketId: ticket.id,
+                        actorId: session.user.id,
+                        type: "category_changed" as const,
+                        description: `Category changed from ${ticket.categoryName} to Uncategorized`,
                     })
-                    .from(categories)
-                    .where(
-                        eq(categories.id, updatedValues.categoryId)
-                    )
-                    .limit(1)
+                } else {
+                    const [newCategory] = await tx
+                        .select({
+                            name: categories.name,
+                        })
+                        .from(categories)
+                        .where(eq(categories.id, updatedValues.categoryId))
+                        .limit(1)
 
-                if (!newCategory) {
-                    throw new Error("Category not found");
+                    if (!newCategory) {
+                        throw new Error("Category not found")
+                    }
+
+                    activities.push({
+                        ticketId: ticket.id,
+                        actorId: session.user.id,
+                        type: "category_changed" as const,
+                        description: `Category changed from ${ticket.categoryName ?? "Uncategorized"} to ${newCategory.name}`,
+                    })
                 }
-                
-                activities.push({
-                    ticketId: ticket.id,
-                    actorId: session.user.id,
-                    type: "category_changed" as const,
-                    description: `Category changed from ${ticket.categoryName} to ${newCategory.name}`
-                })
             }
 
 
@@ -253,7 +260,7 @@ export async function updateTicket(
                     requesters,
                     eq(tickets.requesterId, requesters.id)
                 )
-                .innerJoin(
+                .leftJoin(
                     categories,
                     eq(tickets.categoryId, categories.id)
                 )

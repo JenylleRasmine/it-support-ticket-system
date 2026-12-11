@@ -105,7 +105,7 @@ export default function RequesterEditForm({requester}: RequesterEditFormProps) {
                 </div>
             )}
             {updatedRequester && (
-                <Card className="my-5">
+                <Card className="my-5 max-w-xl">
                     <CardHeader>
                         <CardTitle>Requester Updated Successfully</CardTitle>
                     </CardHeader>

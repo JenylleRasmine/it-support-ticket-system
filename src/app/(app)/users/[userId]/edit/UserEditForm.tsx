@@ -114,7 +114,7 @@ export default function UserEditForm({user}: UserEditFormProps) {
                 </div>
             )}
             {updatedUser && (
-                <Card className="my-5">
+                <Card className="my-5 max-w-xl">
                     <CardHeader>
                         <CardTitle>User Updated Successfully</CardTitle>
                     </CardHeader>

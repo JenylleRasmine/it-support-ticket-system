@@ -107,7 +107,7 @@ export default function UserForm() {
                 </div>
             )}
             {createdUser && (
-                <Card className="my-5">
+                <Card className="my-5 max-w-xl">
                     <CardHeader>
                         <CardTitle>User Created Successfully</CardTitle>
                     </CardHeader>

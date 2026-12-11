@@ -13,6 +13,8 @@ import { Badge } from "@/components/ui/badge"
 
 import Link from "next/link"
 
+import { Pencil } from "lucide-react"
+
 export default async function TicketDetails({
   params,
 }: {
@@ -48,7 +50,7 @@ export default async function TicketDetails({
         users,
         eq(tickets.assignedAgentId, users.id)
     )
-    .innerJoin(
+    .leftJoin(
         categories,
         eq(tickets.categoryId, categories.id)
     )
@@ -86,12 +88,22 @@ export default async function TicketDetails({
     return (
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-semibold">{ticketDetail.title}</h1>
+                {/* Page Heading */}
+                <div className="flex flex-col gap-1">
                     <p className="text-sm text-muted-foreground">
+                        Ticket Details
+                    </p>
+
+                    <h1 className="text-2xl font-semibold">
+                        {ticketDetail.title}
+                    </h1>
+
+                    <p className="text-sm text-muted-foreground break-all">
                         Ticket ID: {ticketDetail.id}
                     </p>
                 </div>
+
+                {/* Ticket Badge */}
                 <div className="flex items-end gap-2">
                     <Badge
                         variant="outline"
@@ -115,8 +127,6 @@ export default async function TicketDetails({
                 </div>
             </div>
 
-            <hr />
-
             <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-lg border p-4">
                     <p className="text-sm text-muted-foreground">Requester</p>
@@ -128,7 +138,7 @@ export default async function TicketDetails({
                 </div>
                 <div className="rounded-lg border p-4">
                     <p className="text-sm text-muted-foreground">Category</p>
-                    <p className="font-semibold">{ticketDetail.categoryName}</p>
+                    <p className="font-semibold">{ticketDetail.categoryName ?? "Uncategorized"}</p>
                 </div>
             </div>
 
@@ -156,6 +166,7 @@ export default async function TicketDetails({
                         href={`/tickets/${ticketDetail.id}/edit`}
                         className="mt-3 w-full group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-p"
                     >
+                        <Pencil className="size-4" />
                         Update Ticket
                     </Link>
                 </div>

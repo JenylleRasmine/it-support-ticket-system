@@ -163,25 +163,23 @@ export default async function Users({
                 </p>
             </div>
 
-            <div className="flex flex-col gap-1">
-                <h2 className="font-semibold">Search and Filter</h2> 
+            <form action="/users" method="GET" className="min-w-0 flex-1">
+                <div key={userControlsKey} className="flex flex-col gap-5">
+                    <div className="flex flex-col gap-1 w-full sm:w-auto sm:max-w-lg">
+                        <h2 className="font-semibold">Search</h2> 
+                        <UserSearch 
+                            initialQuery={searchQuery}
+                            currentUserId={session.user.id}
+                        />
+                    </div>
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <form action="/users" method="GET" className="min-w-0 flex-1">
-                        <div key={userControlsKey} className="flex flex-wrap items-center gap-3">
-                            <div className="w-full sm:w-auto sm:min-w-85">
-                                <UserSearch 
-                                    initialQuery={searchQuery}
-                                    currentUserId={session.user.id}
-                                />
-                            </div>
-                        
-                            <div className="w-full sm:w-60">
-                                <UserFilters 
-                                    initialRole={role} 
-                                    initialStatus={status}
-                                />
-                            </div>
+                    <div className="flex flex-col gap-1">
+                        <h2 className="font-semibold">Filters</h2>
+                        <div className="flex flex-wrap gap-2 items-center">
+                            <UserFilters 
+                                initialRole={role} 
+                                initialStatus={status}
+                            />
 
                             <Link
                                 href={clearFiltersHref}
@@ -194,16 +192,17 @@ export default async function Users({
                                 Apply
                             </Button>
                         </div>
-                    </form>
-
-                    <Link 
-                        href="/users/new"
-                        className="self-start w-fit group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px"
-                    >
-                        Add User
-                    </Link>
+                    </div>
                 </div>
-            </div>
+            </form>
+
+
+            <Link 
+                href="/users/new"
+                className="self-start sm:self-end w-fit group/button inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-transparent bg-primary bg-clip-padding px-2.5 text-sm font-medium whitespace-nowrap text-primary-foreground transition-all outline-none select-none hover:bg-primary/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px"
+            >
+                Add User
+            </Link>
 
             {usersList.length === 0 ? (
                 <p className="text-muted-foreground">No users found.</p>

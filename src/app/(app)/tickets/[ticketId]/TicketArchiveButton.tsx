@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { archiveTicket, restoreTicket } from "./actions"
 
+import { Archive } from "lucide-react"
+
 interface TicketArchiveButtonProps {
     ticketId: string
     isArchived: boolean
@@ -44,12 +46,23 @@ export default function TicketArchiveButton({
                 variant={isArchived ? "default" : "destructive"}
                 onClick={handleClick}
                 disabled={isPending}
+                size={compact && !isArchived ? "icon" : "default"}
+                aria-label={
+                    isArchived
+                        ? "Restore ticket"
+                        : "Archive ticket"
+                }
             >
-                {isPending
-                    ? "Please wait..."
-                    : compact
-                        ? isArchived ? "Restore" : "Archive"
-                        : isArchived ? "Restore Ticket" : "Archive Ticket"}
+                {isPending ? (
+                    "Please wait..."
+                ) : isArchived ? (
+                    compact ? "Restore" : "Restore Ticket"
+                ) : (
+                    <>
+                        <Archive className="size-4" />
+                        {!compact && "Archive Ticket"}
+                    </>
+                )}
             </Button>
 
             {error && (
