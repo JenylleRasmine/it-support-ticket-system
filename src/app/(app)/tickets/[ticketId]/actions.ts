@@ -2,11 +2,20 @@
 
 import { auth } from "@/auth"
 import { db } from "@/db"
-import { tickets, ticketActivity, type TicketStatus} from "@/db/schema"
+import { tickets, ticketActivity, ticketComments, users, type TicketStatus} from "@/db/schema"
 import { canViewAllTickets } from "@/lib/permissions"
-import { eq, and, inArray } from "drizzle-orm"
-import { updateTicketStatusSchema, archiveTicketSchema } from "./schema"
+import { eq, and, inArray, or, lt, desc } from "drizzle-orm"
+import { 
+    updateTicketStatusSchema, 
+    archiveTicketSchema, 
+    createCommentSchema, 
+    loadMoreSchema,
+    type CreateCommentSchema,
+    type LoadMoreSchema,
+} from "./schema"
 import { ticketStatusOptions } from "@/constants/tickets"
+
+import { revalidatePath } from "next/cache"
 
 export type UpdateTicketStatusResult =
     | { success: true }
@@ -15,6 +24,52 @@ export type UpdateTicketStatusResult =
 export type ArchiveTicketResult =
     | { success: true }
     | { success: false; error: string }
+
+export type CreateCommentResult =
+    | {
+        success: true
+        comment: {
+            id: string
+            content: string
+            createdAt: Date
+            updatedAt: Date
+            authorName: string
+        }
+    }
+    | { success: false; error: string }
+
+export type LoadMoreActivitiesResult =
+    | {
+        success: true
+        activities: {
+            id: string
+            description: string
+            createdAt: Date
+            actorName: string | null
+        }[]
+        hasMore: boolean
+    }
+    | {
+        success: false
+        error: string
+    }
+
+export type LoadMoreCommentsResult =
+    | {
+        success: true
+        comments: {
+            id: string
+            content: string
+            createdAt: Date
+            updatedAt: Date
+            authorName: string
+        }[]
+        hasMore: boolean
+        }
+    | {
+        success: false
+        error: string
+        }
 
 // For Updating Ticket Status
 export async function updateTicketStatus(
@@ -242,6 +297,7 @@ export async function restoreTicket(
             error: "Unauthorized",
         }
     }
+
     const permissionCondition = canViewAllTickets(session.user.role)
         ? eq(tickets.id, result.data.ticketId)
         : and(
@@ -315,6 +371,301 @@ export async function restoreTicket(
         return {
             success: false,
             error: "Something went wrong while restoring ticket",
+        }
+    }
+}
+
+// For Creating Comment
+export async function createComment(
+    input: CreateCommentSchema
+): Promise<CreateCommentResult> {
+    const parsed = createCommentSchema.safeParse(input)
+
+    if (!parsed.success) {
+        return {
+            success: false,
+            error: parsed.error.issues[0]?.message ?? "Invalid comment data.",
+        }
+    }
+
+    const { ticketId, content } = parsed.data
+
+    const session = await auth()
+
+    if (!session) {
+        return {
+            success: false,
+            error: "You must be logged in to comment.",
+        }
+    }
+
+    const permissionCondition = canViewAllTickets(session.user.role)
+        ? eq(tickets.id, ticketId)
+        : and(
+            eq(tickets.id, ticketId),
+            eq(tickets.assignedAgentId, session.user.id)
+        )
+
+    try {
+        const result = await db.transaction<CreateCommentResult>(async (tx) => {
+            const [ticket] = await tx
+                .select({ id: tickets.id })
+                .from(tickets)
+                .where(permissionCondition)
+                .limit(1)
+
+            if (!ticket) {
+                return {
+                    success: false,
+                    error: "Ticket not found or you don't have permission to comment.",
+                }
+            }
+
+            // Create Comment
+            const [ticketComment] = await tx
+                .insert(ticketComments)
+                .values({
+                    ticketId,
+                    authorId: session.user.id,
+                    content,
+                })
+                .returning({
+                    id: ticketComments.id,
+                    content: ticketComments.content,
+                    createdAt: ticketComments.createdAt,
+                    updatedAt: ticketComments.updatedAt,
+                })
+
+            if (!ticketComment) {
+                return {
+                    success: false,
+                    error: "Failed to create comment.",
+                }
+            }
+
+            // Get comment author's name
+            const [author] = await tx
+                .select({
+                    authorName: users.name,
+                })
+                .from(users)
+                .where(eq(users.id, session.user.id))
+                .limit(1)
+
+            if (!author) {
+                return {
+                    success: false,
+                    error: "Failed to retrieve comment author.",
+                }
+            }
+
+            // Ticket activity
+            await tx
+                .insert(ticketActivity)
+                .values({
+                    ticketId: ticket.id,
+                    actorId: session.user.id,
+                    type: "comment_added",
+                    description: "Comment added",
+                })
+
+            return {
+                success: true,
+                comment: {
+                    ...ticketComment,
+                    authorName: author.authorName,
+                },
+            }
+        })
+
+        if (!result.success) {
+            return result
+        }
+
+        revalidatePath(`/tickets/${ticketId}`)
+
+        return result
+
+    } catch (error) {
+        console.error("Failed to create comment:", error)
+
+        return {
+            success: false,
+            error: "Failed to create comment.",
+        }
+    }
+}
+
+// For Loading More Activities
+export async function loadMoreActivities(
+    input: LoadMoreSchema
+): Promise<LoadMoreActivitiesResult> {
+    const parsed = loadMoreSchema.safeParse(input)
+
+    if (!parsed.success) {
+        return {
+            success: false,
+            error: parsed.error.issues[0]?.message ?? "Invalid input.",
+        }
+    }
+
+    const { ticketId, cursorCreatedAt, cursorId } = parsed.data
+    
+    const session = await auth()
+
+    if (!session) {
+        return {
+            success: false,
+            error: "You must be logged in to view activity history.",
+        }
+    }
+
+    const permissionCondition = canViewAllTickets(session.user.role)
+        ? eq(tickets.id, ticketId)
+        : and(
+            eq(tickets.id, ticketId),
+            eq(tickets.assignedAgentId, session.user.id)
+        )
+
+    try {
+        const [ticket] = await db
+            .select({ id: tickets.id })
+            .from(tickets)
+            .where(permissionCondition)
+            .limit(1)
+
+        if (!ticket) {
+            return {
+                success: false,
+                error: "Ticket not found or you don't have permission to view its activity.",
+            }
+        }
+
+        const olderActivities = await db
+            .select({
+                id: ticketActivity.id,
+                description: ticketActivity.description,
+                createdAt: ticketActivity.createdAt,
+                actorName: users.name,
+            })
+            .from(ticketActivity)
+            .leftJoin(users, eq(ticketActivity.actorId, users.id))
+            .where(
+                and(
+                    eq(ticketActivity.ticketId, ticketId),
+                    or(
+                        lt(ticketActivity.createdAt, cursorCreatedAt),
+                        and(
+                            eq(ticketActivity.createdAt, cursorCreatedAt),
+                            lt(ticketActivity.id, cursorId)
+                        )
+                    )
+                )
+            )
+            .orderBy(desc(ticketActivity.createdAt), desc(ticketActivity.id))
+            .limit(6)
+
+        const hasMore = olderActivities.length > 5
+        const activities = olderActivities.slice(0, 5)
+
+        return {
+            success: true,
+            activities,
+            hasMore,
+        }
+    } catch (error) {
+        console.error("Failed to load more activities:", error)
+
+        return {
+            success: false,
+            error: "Failed to load more activities.",
+        }
+    }
+}
+
+// For Loading More Comments
+export async function loadMoreComments(
+    input: LoadMoreSchema
+): Promise<LoadMoreCommentsResult> {
+    const parsed = loadMoreSchema.safeParse(input)
+
+    if (!parsed.success) {
+        return {
+        success: false,
+        error: parsed.error.issues[0]?.message ?? "Invalid input.",
+        }
+    }
+
+    const { ticketId, cursorCreatedAt, cursorId } = parsed.data
+
+    const session = await auth()
+
+    if (!session) {
+        return {
+            success: false,
+            error: "You must be logged in to view comments.",
+        }
+    }
+
+    const permissionCondition = canViewAllTickets(session.user.role)
+        ? eq(tickets.id, ticketId)
+        : and(
+            eq(tickets.id, ticketId),
+            eq(tickets.assignedAgentId, session.user.id)
+        )
+
+    try {
+        const [ticket] = await db
+            .select({ id: tickets.id })
+            .from(tickets)
+            .where(permissionCondition)
+            .limit(1)
+
+        if (!ticket) {
+        return {
+            success: false,
+            error: "Ticket not found or you don't have permission to view its comments.",
+        }
+        }
+
+        const olderComments = await db
+            .select({
+                id: ticketComments.id,
+                content: ticketComments.content,
+                createdAt: ticketComments.createdAt,
+                updatedAt: ticketComments.updatedAt,
+                authorName: users.name,
+            })
+            .from(ticketComments)
+            .innerJoin(users, eq(ticketComments.authorId, users.id))
+            .where(
+                and(
+                    eq(ticketComments.ticketId, ticketId),
+                    or(
+                        lt(ticketComments.createdAt, cursorCreatedAt),
+                        and(
+                            eq(ticketComments.createdAt, cursorCreatedAt),
+                            lt(ticketComments.id, cursorId)
+                        )
+                    )
+                )
+            )
+            .orderBy(desc(ticketComments.createdAt), desc(ticketComments.id))
+            .limit(6)
+
+        const hasMore = olderComments.length > 5
+        const comments = olderComments.slice(0, 5)
+        return {
+            success: true,
+            comments,
+            hasMore,
+        }
+    } catch (error) {
+        console.error("Failed to load more comments:", error)
+
+        return {
+            success: false,
+            error: "Failed to load more comments.",
         }
     }
 }

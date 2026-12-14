@@ -1,18 +1,20 @@
 import { auth } from "@/auth"
 import { redirect, notFound } from "next/navigation"
 import { db } from "@/db"
-import { tickets, requesters, categories, users, ticketActivity } from "@/db/schema"
+import { tickets, requesters, categories, users, ticketActivity, ticketComments } from "@/db/schema"
 import { eq, and, desc } from "drizzle-orm"
 import { canViewAllTickets } from "@/lib/permissions"
 import StatusUpdateForm from "./StatusUpdateForm"
 import TicketArchiveButton from "./TicketArchiveButton"
+import CommentsSection from "./CommentsSections"
+import ActivitySection from "./ActivitySection"
 import { ticketStatusOptions, ticketPriorityOptions } from "@/constants/tickets"
-import {getStatusColor, getPriorityColor, getArchiveColor} from "@/lib/ticket-styles"
+import { getStatusColor, getPriorityColor, getArchiveColor } from "@/lib/ticket-styles"     
 
 import { Badge } from "@/components/ui/badge"
 
 import Link from "next/link"
-
+    
 import { Pencil } from "lucide-react"
 
 export default async function TicketDetails({
@@ -83,7 +85,32 @@ export default async function TicketDetails({
         .where(
             eq(ticketActivity.ticketId, ticketId)
         )
-        .orderBy(desc(ticketActivity.createdAt))
+        .orderBy(desc(ticketActivity.createdAt), desc(ticketActivity.id))
+
+        .limit(6)
+
+        const hasMoreActivities = activities.length > 5
+        const initialActivities = activities.slice(0, 5)
+
+    const comments = await db
+        .select({
+            id: ticketComments.id,
+            content: ticketComments.content,
+            createdAt: ticketComments.createdAt,
+            updatedAt: ticketComments.updatedAt,
+            authorName: users.name,
+        })
+        .from(ticketComments)
+        .innerJoin(users, eq(ticketComments.authorId, users.id))
+        .where(eq(ticketComments.ticketId, ticketId))
+        .orderBy(
+            desc(ticketComments.createdAt),
+            desc(ticketComments.id)
+        )
+        .limit(6)
+
+    const hasMoreComments = comments.length > 5
+    const initialComments = comments.slice(0, 5)
 
     return (
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
@@ -126,7 +153,8 @@ export default async function TicketDetails({
                     )}
                 </div>
             </div>
-
+            
+            {/* Ticket Details */}
             <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-lg border p-4">
                     <p className="text-sm text-muted-foreground">Requester</p>
@@ -148,7 +176,8 @@ export default async function TicketDetails({
                     {ticketDetail.description}
                 </p>
             </div>
-
+            
+            {/* Ticket Update & Archive/Restore */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {!ticketDetail.isArchived && (
                     <StatusUpdateForm
@@ -191,37 +220,20 @@ export default async function TicketDetails({
                     </div>
                 )}
             </div>
+            
+            {/* Ticket Activity History */}
+            <ActivitySection
+                ticketId={ticketId}
+                initialActivities={initialActivities}
+                initialHasMore={hasMoreActivities}
+            />
 
-            <div className="rounded-lg border p-4">
-                <h2 className="mb-4 font-semibold">Activity History</h2>
-
-                {activities.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        No activities have been recorded yet.
-                    </p>
-                ) : (
-                    <div className="ml-1 border-l pl-6">
-                        {activities.map((activity) => (
-                            <div
-                                key={activity.id}
-                                className="relative pb-6 last:pb-0"
-                            >
-                                <span className="absolute -left-7.75 top-1 size-3 rounded-full border-2 border-primary bg-background" />
-
-                                <p className="text-sm font-medium">
-                                    {activity.description}
-                                </p>
-
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    {activity.actorName ?? "Unknown user"}
-                                    {" · "}
-                                    {activity.createdAt.toLocaleString()}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
+            {/* Comments */}
+            <CommentsSection
+                ticketId={ticketId}
+                initialComments={initialComments}
+                initialHasMore={hasMoreComments}
+            />
         </div>
     )
 }
