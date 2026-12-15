@@ -94,29 +94,39 @@ export async function updateTicketStatus(
         return { success: false, error: "Unauthorized"}
     }
 
+     const permissionCondition = canViewAllTickets(session.user.role)
+        ? eq(tickets.id, result.data.ticketId)
+        : and(
+            eq(tickets.id, result.data.ticketId),
+            eq(tickets.assignedAgentId, session.user.id)
+        )
+
     try {
         return await db.transaction(async (tx) => {
+
+
             
             // Ticket status
             const [ticket] = await tx
                 .select({
                     status: tickets.status,
+                    isArchived: tickets.isArchived,
                 })
                 .from(tickets)
-                .where(
-                    canViewAllTickets(session.user.role)
-                    ? eq(tickets.id, result.data.ticketId)
-                    : and(
-                        eq(tickets.id, result.data.ticketId),
-                        eq(tickets.assignedAgentId, session.user.id)
-                    )
-                )
+                .where(permissionCondition)
                 .limit(1)
 
             if (!ticket) {
                 return {
                     success: false,
                     error: "Ticket not found or unauthorized",
+                }
+            }
+
+            if (ticket.isArchived) {
+                return { 
+                    success: false, 
+                    error: "Cannot update an archived ticket." 
                 }
             }
 
@@ -129,11 +139,9 @@ export async function updateTicketStatus(
                 .update(tickets)
                 .set({ status: result.data.status })
                 .where(
-                    canViewAllTickets(session.user.role)
-                    ? eq(tickets.id, result.data.ticketId)
-                    : and(
-                        eq(tickets.id, result.data.ticketId),
-                        eq(tickets.assignedAgentId, session.user.id)
+                    and(
+                        permissionCondition,
+                        eq(tickets.isArchived, false)
                     )
                 )
                 .returning({ id: tickets.id })
@@ -141,7 +149,7 @@ export async function updateTicketStatus(
             if (updateStatus.length === 0) {
                 return {
                     success: false,
-                    error: "Ticket not found or unauthorized",
+                    error: "Ticket could not be updated. It may have been archived or you may not have permission.",
                 }
             }
 
@@ -191,11 +199,11 @@ export async function archiveTicket(
     }
 
     const permissionCondition = canViewAllTickets(session.user.role)
-    ? eq(tickets.id, result.data.ticketId)
-    : and(
-        eq(tickets.id, result.data.ticketId),
-        eq(tickets.assignedAgentId, session.user.id)
-    )
+        ? eq(tickets.id, result.data.ticketId)
+        : and(
+            eq(tickets.id, result.data.ticketId),
+            eq(tickets.assignedAgentId, session.user.id)
+        )
 
     try {
         return await db.transaction(async (tx) => {
@@ -408,6 +416,8 @@ export async function createComment(
 
     try {
         const result = await db.transaction<CreateCommentResult>(async (tx) => {
+
+            //Get ticket
             const [ticket] = await tx
                 .select({ id: tickets.id })
                 .from(tickets)
@@ -418,6 +428,22 @@ export async function createComment(
                 return {
                     success: false,
                     error: "Ticket not found or you don't have permission to comment.",
+                }
+            }
+            
+            // Get comment author's name
+            const [author] = await tx
+                .select({
+                    authorName: users.name,
+                })
+                .from(users)
+                .where(eq(users.id, session.user.id))
+                .limit(1)
+
+            if (!author) {
+                return {
+                    success: false,
+                    error: "Failed to retrieve comment author.",
                 }
             }
 
@@ -440,22 +466,6 @@ export async function createComment(
                 return {
                     success: false,
                     error: "Failed to create comment.",
-                }
-            }
-
-            // Get comment author's name
-            const [author] = await tx
-                .select({
-                    authorName: users.name,
-                })
-                .from(users)
-                .where(eq(users.id, session.user.id))
-                .limit(1)
-
-            if (!author) {
-                return {
-                    success: false,
-                    error: "Failed to retrieve comment author.",
                 }
             }
 

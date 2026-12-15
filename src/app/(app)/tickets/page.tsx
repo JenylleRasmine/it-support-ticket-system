@@ -270,7 +270,7 @@ export default async function Tickets({
 
           <div className="flex flex-col gap-1">
             <h2 className="font-semibold">Filters</h2>
-            <div className="flex flex-wrap gap-2 items-center">
+            <div className="flex flex-col gap-2 sm:items-center sm:flex-row">
               <TicketFilters
                 initialStatus={status}
                 initialPriority={priority}
@@ -282,16 +282,18 @@ export default async function Tickets({
                 currentUserId={session.user.id}
               />
 
-              <Link
-                href={clearFiltersHref}
-                className="text-sm text-muted-foreground hover:text-foreground"
-              >
-                Clear Filters
-              </Link>
+              <div className="flex items-center justify-end flex-wrap gap-2 sm:justify-start">
+                <Link
+                  href={clearFiltersHref}
+                  className="text-sm text-muted-foreground hover:text-foreground"
+                >
+                  Clear Filters
+                </Link>
 
-              <Button type="submit" className="cursor-pointer">
-                Apply
-              </Button>
+                <Button type="submit" className="cursor-pointer">
+                  Apply
+                </Button>
+              </div>
             </div>
           </div>
         </div>

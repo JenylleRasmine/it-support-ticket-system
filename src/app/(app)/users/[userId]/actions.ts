@@ -104,7 +104,12 @@ export async function deactivateUser( userId: string ): Promise<DeactivateUserRe
             .set({
                 isActive: false,
             })
-            .where(eq(users.id, userId))
+            .where(
+                and(
+                    eq(users.id, userId),
+                    eq(users.isActive, true)
+                )
+            )
             .returning({
                 id: users.id,
                 name: users.name,
@@ -114,7 +119,7 @@ export async function deactivateUser( userId: string ): Promise<DeactivateUserRe
         if(!deactivatedUser){
             return{
                 success: false,
-                error: "User not found"
+                error: "This account is already inactive or could not be deactivated."
             }
         }
         
@@ -177,7 +182,12 @@ export async function reactivateUser(userId: string): Promise<DeactivateUserResu
             .set({
                 isActive: true,
             })
-            .where(eq(users.id, userId))
+            .where(
+                and(
+                    eq(users.id, userId),
+                    eq(users.isActive, false)
+                )
+            )
             .returning({
                 id: users.id,
                 name: users.name,
@@ -187,7 +197,7 @@ export async function reactivateUser(userId: string): Promise<DeactivateUserResu
         if (!reactivatedUser) {
             return {
                 success: false,
-                error: "User not found.",
+                error: "This account is already active or could not be reactivated.",
             }
         }
 

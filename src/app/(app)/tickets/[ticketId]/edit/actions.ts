@@ -60,6 +60,7 @@ export async function updateTicket(
                     categoryName: categories.name,
                     assignedAgentId: tickets.assignedAgentId,
                     assignedAgentName: users.name,
+                    isArchived: tickets.isArchived,
                 })
                 .from(tickets)
                 .innerJoin(
@@ -83,6 +84,13 @@ export async function updateTicket(
                     success: false,
                     error: "Ticket not found",
                 };
+            }
+
+            if (ticket.isArchived) {
+                return {
+                    success: false,
+                    error: "Archived tickets must be restored before editing.",
+                }
             }
 
             if (!canEditTicket(
@@ -219,8 +227,16 @@ export async function updateTicket(
                 });
             }
 
+            const updatePermissionCondition =
+                session.user.role === "admin"
+                    ? eq(tickets.id, ticket.id)
+                    : and(
+                        eq(tickets.id, ticket.id),
+                        eq(tickets.assignedAgentId, session.user.id)
+                    )
+
             // Update Ticket
-            await tx
+            const updatedRows = await tx
                 .update(tickets)
                 .set({
                     title: updatedValues.title,
@@ -231,8 +247,19 @@ export async function updateTicket(
                     assignedAgentId: updatedValues.assignedAgentId,
                 })
                 .where(
-                    eq(tickets.id, ticket.id)
+                    and(
+                        updatePermissionCondition,
+                        eq(tickets.isArchived, false)
+                    )
                 )
+                .returning({ id: tickets.id })
+            
+            if (updatedRows.length === 0) {
+                return {
+                    success: false,
+                    error: "Ticket could not be updated. It may have been archived.",
+                }
+            }
 
             // Ticket Activity
             if (activities.length > 0) {
@@ -272,7 +299,7 @@ export async function updateTicket(
                 .limit(1)
             
             if (!updatedTicket) {
-                throw new Error("Failed to retrieve updated ticket");
+                throw new Error("Updated ticket could not be found.");
             }
 
             return {

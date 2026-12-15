@@ -175,22 +175,24 @@ export default async function Users({
 
                     <div className="flex flex-col gap-1">
                         <h2 className="font-semibold">Filters</h2>
-                        <div className="flex flex-wrap gap-2 items-center">
+                        <div className="flex flex-col gap-2 sm:items-center sm:flex-row">
                             <UserFilters 
                                 initialRole={role} 
                                 initialStatus={status}
                             />
+                            
+                            <div className="flex items-center justify-end flex-wrap gap-2 sm:justify-start">
+                                <Link
+                                    href={clearFiltersHref}
+                                    className="text-sm text-muted-foreground hover:text-foreground whitespace-nowrap"
+                                >
+                                    Clear Filter
+                                </Link>
 
-                            <Link
-                                href={clearFiltersHref}
-                                className="text-sm text-muted-foreground hover:text-foreground whitespace-nowrap"
-                            >
-                                Clear Filter
-                            </Link>
-
-                            <Button type="submit" className="cursor-pointer">
-                                Apply
-                            </Button>
+                                <Button type="submit" className="cursor-pointer">
+                                    Apply
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </div>

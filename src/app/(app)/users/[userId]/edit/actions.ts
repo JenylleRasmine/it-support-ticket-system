@@ -53,6 +53,55 @@ export async function updateUser( data: UpdateUserSchema): Promise<UpdatedUserRe
     }
 
     try {
+        // Admin can't change their own role
+        if (
+            result.data.userId === session.user.id &&
+            result.data.role !== "admin"
+        ) {
+            return {
+                success: false,
+                error: "You cannot change your own role.",
+            }
+        }
+        
+        const [targetUser] = await db
+            .select({
+                role: users.role,
+                isActive: users.isActive,
+            })
+            .from(users)
+            .where(eq(users.id, result.data.userId))
+            .limit(1)
+
+        if (!targetUser) {
+            return {
+                success: false,
+                error: "User not found.",
+            }
+        }
+
+        // Last admin role protection
+        if (
+            targetUser.role === "admin" &&
+            targetUser.isActive &&
+            result.data.role === "agent"
+        ) { 
+            const anotherActiveAdmin = await db.query.users.findFirst({
+                where: and(
+                    eq(users.role, "admin"),
+                    eq(users.isActive, true),
+                    ne(users.id, result.data.userId)
+                )
+            })
+
+            if (!anotherActiveAdmin) {
+                return {
+                    success: false,
+                    error: "Cannot demote the last active admin."
+                }
+            }
+        }
+
         // Check if another user already uses this email
         const existingEmail = await db.query.users.findFirst({
             where: and(

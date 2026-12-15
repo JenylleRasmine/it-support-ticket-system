@@ -1,3 +1,4 @@
+import Link from "next/link"
 import Logout from "./Logout"
 import {
   DropdownMenu,
@@ -26,18 +27,20 @@ export default async function UserMenu({user}: UserMenuProps) {
                 <CircleUserRound className="size-5" />
                 <ChevronDown className="size-4" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="min-w-40">
+            <DropdownMenuContent className="w-auto min-w-40">
                 <DropdownMenuGroup>
-                    <DropdownMenuLabel>
-                        <div>{user.name}</div>
-                        <div>{user.email}</div>
+                    <DropdownMenuLabel className="min-w-0">
+                        <div className="truncate">{user.name}</div>
+                        <div className="break all font-normal">{user.email}</div>
                     </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 
                 <DropdownMenuSeparator />
 
                 <DropdownMenuItem>
-                    Profile
+                    <Link href="/settings/profile" className="w-full">
+                        Profile
+                    </Link>
                 </DropdownMenuItem>
 
                 <DropdownMenuSeparator />

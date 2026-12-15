@@ -70,6 +70,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 const currentUser = await db.query.users.findFirst({
                     columns: {
                         isActive: true,
+                        name: true,
+                        email: true,
                     },
                     where: eq(users.id, token.id),
                     })
@@ -77,6 +79,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                 if (!currentUser?.isActive) {
                     return null
                 }
+
+                token.name = currentUser.name
+                token.email = currentUser.email
             }
 
             return token
