@@ -1,6 +1,5 @@
 import UserMenu from "./UserMenu"
 import { ThemeToggle } from "../theme/ThemeToggle"
-import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 
 import MobileSidebar from "./MobileSidebar"
