@@ -1,11 +1,11 @@
-import { config } from "dotenv"
 
-config({ path: ".env.local" })
+import { config } from "dotenv";
+
+config({ path: ".env.local" });
 
 import { db } from "./index";
 import { users, categories, requesters } from "./schema";
 import { hash } from "bcryptjs";
-
 
 const defaultUsers = [
   {
@@ -34,7 +34,7 @@ const defaultCategories = [
   {
     name: "Network",
     description: "Issues involving internet access, Wi-Fi, and connectivity.",
-  }, 
+  },
 ];
 
 const defaultRequesters = [
@@ -52,58 +52,61 @@ const defaultRequesters = [
     name: "Michael Brown",
     email: "michael.brown@example.com",
     department: "Marketing",
-  }
-]; 
+  },
+];
 
 async function main() {
-    console.log("Seeding data...");
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Seeding is disabled in production.");
+  }
 
-    for (const user of defaultUsers) {
-        const passwordHash = await hash(user.password, 12);
+  console.log("Seeding data...");
 
-        await db
-        .insert(users)
-        .values({
-            name: user.name,
-            email: user.email,
-            passwordHash,
-            role: user.role,
-        })
-        .onConflictDoNothing({
-            target: users.email,
-        });
-    }
+  for (const user of defaultUsers) {
+    const passwordHash = await hash(user.password, 12);
 
-    for (const category of defaultCategories){
-        await db
-        .insert(categories)
-        .values({
-            name: category.name,
-            description: category.description,
-        })
-        .onConflictDoNothing({
-            target: categories.name,
-        });
-    }
+    await db
+      .insert(users)
+      .values({
+        name: user.name,
+        email: user.email,
+        passwordHash,
+        role: user.role,
+      })
+      .onConflictDoNothing({
+        target: users.email,
+      });
+  }
 
-    for (const requester of defaultRequesters){
-        await db
-        .insert(requesters)
-        .values({
-          name: requester.name,
-          email: requester.email,
-          department: requester.department,
-        })
-        .onConflictDoNothing({
-          target: requesters.email
-        });
-    }
+  for (const category of defaultCategories) {
+    await db
+      .insert(categories)
+      .values({
+        name: category.name,
+        description: category.description,
+      })
+      .onConflictDoNothing({
+        target: categories.name,
+      });
+  }
 
-    console.log("Seeding complete.");
+  for (const requester of defaultRequesters) {
+    await db
+      .insert(requesters)
+      .values({
+        name: requester.name,
+        email: requester.email,
+        department: requester.department,
+      })
+      .onConflictDoNothing({
+        target: requesters.email,
+      });
+  }
+
+  console.log("Seeding complete.");
 }
 
-main()
-    .catch((err) => {
-        console.error("Failed to seed data", err);
-        process.exitCode = 1;
-    })
+main().catch((err) => {
+  console.error("Failed to seed data", err);
+  process.exitCode = 1;
+});

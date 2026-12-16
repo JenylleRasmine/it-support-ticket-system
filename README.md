@@ -1,36 +1,159 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IT Support Ticket System
+
+A full-stack IT support ticket management application built with Next.js, TypeScript, and PostgreSQL. Designed to help support teams manage requests, assign agents, track issue progress, and maintain a history of support activities.
+
+## Source Code
+
+https://github.com/JenylleRasmine/it-support-ticket-system
+
+## Screenshots
+
+### Dashboard
+![Dashboard](./screenshots/dashboard.png)
+
+### Tickets
+![Tickets](./screenshots/tickets.png)
+
+### Ticket Creation
+![Ticket Creation](./screenshots/ticket-creation.png)
+
+### Ticket Details
+![Ticket Details](./screenshots/ticket-details.png)
+
+### User Management
+![User Management](./screenshots/users.png)
+
+## Features
+
+- **Dashboard** – View ticket statistics, priority breakdowns, and recently created tickets.
+- **Ticket Management** – Create, edit, assign, filter, search, and track support tickets.
+- **Ticket Archiving** – Archive resolved or closed tickets and restore them when needed.
+- **User Management** – Create users, manage roles, deactivate accounts, and reset passwords.
+- **Requester Management** – Maintain requester information independently of application user accounts.
+- **Category Management** – Organize tickets by support category.
+- **Comments** – Add troubleshooting notes and collaborate on tickets.
+- **Activity History** – Track important ticket events and changes.
+- **Profile Settings** – Update profile information and change passwords.
+- **Role-Based Access Control** – Restrict access and actions based on user roles.
+- **Search and Filtering** – Quickly find tickets, users, requesters, and categories.
+- **Responsive Interface** – Designed for desktop, tablet, and mobile devices.
+
+## User Roles and Permissions
+
+| Feature | Admin | Agent |
+|---|---|---|
+| View all tickets | Yes | No |
+| View assigned tickets | Yes | Yes |
+| Create tickets | Yes | Yes |
+| Assign tickets to other agents | Yes | No |
+| Manage users | Yes | No |
+| Manage categories | Yes | No |
+| Manage requesters | Yes | No |
+| Add requesters | Yes | Yes |
+| Comment on tickets | Yes | Yes |
+| View activity history | Yes | Yes |
+
+Agents can only access tickets assigned to them. Archived tickets are read-only until restored.
+
+## Tech Stack
+
+- **Framework:** Next.js
+- **Language:** TypeScript
+- **Frontend:** React
+- **Styling:** Tailwind CSS
+- **Database:** PostgreSQL
+- **ORM:** Drizzle ORM
+- **Authentication:** Auth.js (NextAuth.js)
+- **Form Handling:** React Hook Form
+- **Validation:** Zod
+- **Password Hashing:** bcryptjs
+- **UI Components:** Base UI
+- **Icons:** Lucide React
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js
+- npm
+- PostgreSQL
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/JenylleRasmine/it-support-ticket-system.git
+   cd it-support-ticket-system
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+3. Create a `.env.local` file in the project root and configure the required environment variables.
+
+4. Run database migrations:
+
+   ```bash
+   npm run db:migrate
+   ```
+
+5. (Optional) Seed the database with sample development data:
+
+   ```bash
+   npm run db:seed
+   ```
+
+6. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+7. Open [http://localhost:3000](http://localhost:3000).
+
+## Environment Variables
+
+Copy the example environment file:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Generate an authentication secret with:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx auth secret
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Never commit `.env.local` or expose real credentials.
 
-## Learn More
+## Database Commands
 
-To learn more about Next.js, take a look at the following resources:
+| Command | Description |
+|---|---|
+| `npm run db:generate` | Generate SQL migrations from schema changes |
+| `npm run db:migrate` | Apply pending database migrations |
+| `npm run db:push` | Push schema changes directly to the database |
+| `npm run db:studio` | Open Drizzle Studio |
+| `npm run db:seed` | Insert sample development data |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The project includes generated SQL migration files in `drizzle/migrations`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Sample Development Accounts
 
-## Deploy on Vercel
+The optional seed script creates sample admin and agent accounts, categories, and requesters.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@example.com | Password123! |
+| Agent | agent@example.com | Password123! |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Important:** These credentials are intended for local development only. Do not use them in a publicly accessible production environment.
+
+## Project Status
+
+This project was built as a portfolio application to demonstrate full-stack development, authentication, database management, role-based authorization, data validation, and responsive interface development.

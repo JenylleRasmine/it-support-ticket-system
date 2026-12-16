@@ -72,6 +72,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                         isActive: true,
                         name: true,
                         email: true,
+                        role: true,
                     },
                     where: eq(users.id, token.id),
                     })
@@ -82,6 +83,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
                 token.name = currentUser.name
                 token.email = currentUser.email
+                token.role = currentUser.role
             }
 
             return token

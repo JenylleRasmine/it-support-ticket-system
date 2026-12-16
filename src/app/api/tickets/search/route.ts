@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const query = searchParams.get("q")?.trim()
 
-    if (!query) {
+    if (!query || query.length > 100) {
         return NextResponse.json([])
     }
 

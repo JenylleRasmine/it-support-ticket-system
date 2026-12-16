@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"
 
 import { db } from "@/db"
 import { categories } from "@/db/schema"
-import { ilike, or, asc } from "drizzle-orm"
+import { ilike, asc } from "drizzle-orm"
 
 export async function GET(request: Request) {
     const session = await auth()
@@ -26,12 +26,12 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const query = searchParams.get("q")?.trim()
 
-    if (!query) {
+    if (!query || query.length > 100) {
         return NextResponse.json([])
     }
 
-    const searchCondition = or(
-        ilike(categories.name, `%${query}%`),
+    const searchCondition = ilike(
+        categories.name, `%${query}%`
     )
 
     const suggestions = await db
