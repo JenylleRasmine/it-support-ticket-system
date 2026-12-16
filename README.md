@@ -2,6 +2,23 @@
 
 A full-stack IT support ticket management application built with Next.js, TypeScript, and PostgreSQL. Designed to help support teams manage requests, assign agents, track issue progress, and maintain a history of support activities.
 
+## Live Demo
+
+Try the deployed application:
+
+[**IT Support Ticket System – Live Demo**](https://tickets.jenmacabugao.com/login)
+
+### Demo Accounts
+
+Use these accounts to explore the application's different user roles:
+
+| Role | Email | Password |
+|---|---|---|
+| Administrator | `demo_admin@example.com` | `DemoAdmin2026!` |
+| Support Agent | `demo_agent@example.com` | `DemoAgent2026!` |
+
+These accounts are intended for demonstration purposes. Please avoid entering personal or sensitive information.
+
 ## Source Code
 
 https://github.com/JenylleRasmine/it-support-ticket-system
@@ -123,6 +140,13 @@ Copy the example environment file:
 cp .env.example .env.local
 ```
 
+Configure the following environment variables:
+
+| Variable | Description |
+|---|---|
+| `DATABASE_URL` | PostgreSQL database connection string |
+| `AUTH_SECRET` | Secret used by Auth.js for authentication |
+
 Generate an authentication secret with:
 
 ```bash
@@ -145,12 +169,12 @@ The project includes generated SQL migration files in `drizzle/migrations`.
 
 ## Sample Development Accounts
 
-The optional seed script creates sample admin and agent accounts, categories, and requesters.
+The optional seed script creates sample admin and agent accounts, categories, and requesters for local development.
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@example.com | Password123! |
-| Agent | agent@example.com | Password123! |
+| Admin | `admin@example.com` | `Password123!` |
+| Agent | `agent@example.com` | `Password123!` |
 
 **Important:** These credentials are intended for local development only. Do not use them in a publicly accessible production environment.
 
